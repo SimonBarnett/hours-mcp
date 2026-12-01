@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 # Repos named in the rule doc; draft drafter must never emit hours for these.
 INTERNAL_TOOLING_REPOS = frozenset(
     {
@@ -32,9 +34,9 @@ def draft_line_for_repo(repo_slug: str, *, customer_connection_setup: bool = Fal
     return {"project": "CUSTOMER", "wbs": "1", "flag": "Y"}
 
 
-def test_internal_tooling_repo_produces_no_draft_line():
-    assert draft_line_for_repo("bobiverse") is None
-    assert draft_line_for_repo("hours-mcp") is None
+@pytest.mark.parametrize("repo_slug", sorted(INTERNAL_TOOLING_REPOS))
+def test_internal_tooling_repo_produces_no_draft_line(repo_slug: str):
+    assert draft_line_for_repo(repo_slug) is None
 
 
 def test_customer_connection_setup_books_pr600005_non_billable():
