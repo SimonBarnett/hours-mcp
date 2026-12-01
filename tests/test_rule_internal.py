@@ -48,6 +48,16 @@ def test_customer_connection_setup_books_pr600005_non_billable():
     }
 
 
+def test_customer_connection_setup_on_tooling_repo_still_books_internal_it():
+    """Internal IT booking wins over internal-tooling repo exclusion."""
+    line = draft_line_for_repo("bobiverse", customer_connection_setup=True)
+    assert line == {
+        "project": INTERNAL_IT_PROJECT,
+        "wbs": INTERNAL_IT_WBS,
+        "flag": INTERNAL_IT_FLAG,
+    }
+
+
 def test_rule_doc_lists_tooling_repos_and_pr600005():
     text = Path("docs/rules/internal-tooling-and-it.md").read_text(encoding="utf-8")
     for slug in ("bobiverse", "priority-mcp"):
