@@ -30,4 +30,6 @@ duplicate them here beyond this home pointer.
 - hours-mcp rule PRs: Testable section requires phase-0 pytest like tests/test_rule_wbs_suffix.py before MRB PASS
 <!-- harvest-tip:intake-in_ens_f6dcd9c058a2 -->
 - When a rule doc ## Testable names pytest, MRB FAIL then one mrb-fix/prN-rule-tests merge into the feature branch before PASS (same as calls #18/#5).
+<!-- harvest-tip:intake-in_ens_d736beb91ade -->
+- customer_connection_setup must book PR600005 even when repo is internal tooling; test before PASS
 <!-- harvest-lessons-eof -->
