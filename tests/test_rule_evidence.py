@@ -63,3 +63,12 @@ def test_rule_doc_has_required_sections():
     text = Path("docs/rules/evidence-sources.md").read_text(encoding="utf-8")
     for heading in ("## Rule", "## Why", "## Source", "## Testable"):
         assert heading in text
+
+
+def test_testable_section_binds_module_sent_draft_and_no_internal_line():
+    """Hostile pin: Testable section must not drift from tests/test_rule_evidence.py."""
+    text = Path("docs/rules/evidence-sources.md").read_text(encoding="utf-8")
+    testable = text.split("## Testable", 1)[1]
+    assert "tests/test_rule_evidence.py" in testable
+    assert "sent email and a draft" in testable
+    assert "internal tooling repo adds no line" in testable
