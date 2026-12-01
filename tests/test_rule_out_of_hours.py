@@ -83,6 +83,14 @@ def test_out_of_hours_line_uses_so_not_project():
     assert line.project is None
 
 
+def test_in_cap_lines_use_project_not_so():
+    evidence = [EvidenceLine("acme", 2.0), EvidenceLine("beta", 1.0)]
+    in_cap, ooh = split_out_of_hours(evidence, set())
+    assert ooh == []
+    assert all(line.project is not None for line in in_cap)
+    assert all(line.so_number is None and line.so_line is None for line in in_cap)
+
+
 def test_out_of_hours_excluded_from_cap_math():
     evidence = [
         EvidenceLine("acme", 8.0),
