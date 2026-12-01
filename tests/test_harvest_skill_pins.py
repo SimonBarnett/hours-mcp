@@ -26,3 +26,14 @@ def test_harvest_lesson_phase0_pytest_testable_contiguous():
         "Testable section requires phase-0 pytest like tests/test_rule_wbs_suffix.py before MRB PASS"
         in skill
     )
+
+
+def test_harvest_lesson_mrb_fail_rule_tests_fix_contiguous():
+    """MRB #39: FAIL then one mrb-fix rule-tests PR merged into feature branch."""
+    skill = (ROOT / ".grok" / "skills" / "harvest-agent-skills" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        "MRB FAIL then one mrb-fix/prN-rule-tests merge into the feature branch before PASS"
+        in skill
+    )
