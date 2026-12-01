@@ -32,4 +32,6 @@ duplicate them here beyond this home pointer.
 - When a rule doc ## Testable names pytest, MRB FAIL then one mrb-fix/prN-rule-tests merge into the feature branch before PASS (same as calls #18/#5).
 <!-- harvest-tip:intake-in_ens_d736beb91ade -->
 - customer_connection_setup must book PR600005 even when repo is internal tooling; test before PASS
+<!-- harvest-tip:intake-in_806ae0c10a224f2d -->
+- Re-offered MRB on merged PR: verify origin/main merge SHA, run full tests/, post PASS board with merge oid; skip merge gate and auto-merge
 <!-- harvest-lessons-eof -->
