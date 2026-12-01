@@ -26,4 +26,6 @@ duplicate them here beyond this home pointer.
 
 <!-- harvest-tip:intake-in_616af477b78745a3 -->
 - hours-mcp rule docs: pin vision 8.0h weekday line; mock empty.html must use weekdays not Saturdays; owner prose hold blocks merge even when gate PASS
+<!-- harvest-tip:intake-in_ens_912526175dce -->
+- hours-mcp rule PRs: Testable section requires phase-0 pytest like tests/test_rule_wbs_suffix.py before MRB PASS
 <!-- harvest-lessons-eof -->
