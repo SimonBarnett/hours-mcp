@@ -1,4 +1,26 @@
+---
+name: harvest-agent-skills
+description: >
+  FOUNDATION skill for every skill book. Identify this skill's home GitHub,
+  harvest playbooks back as a PR, and report gaps as issues/FRs. Triggers:
+  harvest skills, CAST IRON harvest, honesty box, skill book foundation,
+  learned a procedure, hourly skill check, /harvest-agent-skills. Prefer
+  deterministic scripts over LLM reasoning. Does not dispatch product builds.
+github: https://github.com/SimonBarnett/hours-mcp
+---
 
+# Harvest agent skills (honesty box)
+
+## Home GitHub (required on every harvest skill)
+
+**This skill's home:** `https://github.com/SimonBarnett/hours-mcp`
+
+Every skill book ships this foundation skill (or a repo-local twin). The twin's
+frontmatter `github:` MUST name the public repo that owns that book.
+
+Fleet-wide domain table and CAST IRON honesty-box rules live in
+`SimonBarnett/agentic_build` `.grok/skills/harvest-agent-skills/SKILL.md`; do not
+duplicate them here beyond this home pointer.
 
 ## Harvested lessons (intake)
 
