@@ -5,6 +5,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+_RULE = ROOT / "docs" / "rules" / "shared-wbs-folder-suffix.md"
+
 _WBS_FOLDER = re.compile(r"^(?P<wbs>\d+)-(?P<suffix>[A-Za-z][A-Za-z0-9]*)$")
 
 
@@ -50,7 +53,7 @@ def test_plain_wbs_folder_without_suffix_unparsed():
 
 
 def test_rule_testable_section_examples_match_helper():
-    text = Path("docs/rules/shared-wbs-folder-suffix.md").read_text(encoding="utf-8")
+    text = _RULE.read_text(encoding="utf-8")
     assert "folder named `120-UsageAv` drafts WBS `120`" in text
     assert "draft row shows `UsageAv` as its source" in text
     parsed = parse_work_folder("120-UsageAv")
@@ -60,7 +63,7 @@ def test_rule_testable_section_examples_match_helper():
 
 
 def test_rule_doc_has_required_sections():
-    text = Path("docs/rules/shared-wbs-folder-suffix.md").read_text(encoding="utf-8")
+    text = _RULE.read_text(encoding="utf-8")
     for heading in ("## Rule", "## Why", "## Source", "## Testable"):
         assert heading in text
     assert "It is never sent to Priority as a different WBS." in text
