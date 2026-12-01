@@ -37,3 +37,14 @@ def test_harvest_lesson_mrb_fail_rule_tests_fix_contiguous():
         "MRB FAIL then one mrb-fix/prN-rule-tests merge into the feature branch before PASS"
         in skill
     )
+
+
+def test_harvest_lesson_customer_connection_setup_pr600005_contiguous():
+    """MRB #43: customer_connection_setup books internal IT even on tooling repos."""
+    skill = (ROOT / ".grok" / "skills" / "harvest-agent-skills" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        "customer_connection_setup must book PR600005 even when repo is internal tooling; test before PASS"
+        in skill
+    )
