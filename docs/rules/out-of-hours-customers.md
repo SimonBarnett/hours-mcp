@@ -3,7 +3,7 @@
 ## Rule
 
 - Some customers' work can't be reported during the normal day. Mark those customers in the operator's local config as `out_of_hours`.
-- Their hours are booked as out-of-hours work on top of the 8h day. They are the only exception to the 8.0h cap.
+- Their hours are booked as out-of-hours work on top of the 8.0h day. They are the only exception to the 8.0h cap.
 - They are booked against the SO number and line, not a PR project.
 - They don't count towards the Recording Hours or 8.0h day total.
 

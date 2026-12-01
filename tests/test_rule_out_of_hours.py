@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+ROOT = Path(__file__).resolve().parents[1]
+RULE = ROOT / "docs" / "rules" / "out-of-hours-customers.md"
 WEEKDAY_CAP = 8.0
 
 
@@ -102,6 +104,6 @@ def test_out_of_hours_excluded_from_cap_math():
 
 
 def test_rule_doc_has_required_sections():
-    text = Path("docs/rules/out-of-hours-customers.md").read_text(encoding="utf-8")
+    text = RULE.read_text(encoding="utf-8")
     for heading in ("## Rule", "## Why", "## Source", "## Note", "## Testable"):
         assert heading in text
