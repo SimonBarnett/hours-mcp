@@ -1,0 +1,17 @@
+"""Hostile pins for harvest-agent-skills lesson (MRB #21)."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_vision_weekday_8h_target_contiguous():
+    vision = (ROOT / "docs" / "vision.md").read_text(encoding="utf-8")
+    assert "Weekday target is 8.0h including the Recording Hours line" in vision
+
+
+def test_harvest_lesson_weekday_mock_phrase_contiguous():
+    skill = (ROOT / ".grok" / "skills" / "harvest-agent-skills" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert "mock empty.html must use weekdays not Saturdays" in skill
+    assert "github: https://github.com/SimonBarnett/hours-mcp" in skill
