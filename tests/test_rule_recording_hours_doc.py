@@ -19,3 +19,14 @@ def test_home_mock_recording_hours_not_filler():
     assert "recording    0.25   Recording Hours" in text
     assert "4.5    Recording Hours" not in text
     assert "total 8.0" in text
+
+
+def test_rule_doc_illness_holiday_and_vision_filler():
+    rule = RULE.read_text(encoding="utf-8")
+    vision = (ROOT / "docs" / "vision.md").read_text(encoding="utf-8")
+    assert (
+        "Do not add it on a full-day illness or holiday (those days are a single 8h line)."
+        in rule
+    )
+    assert "Filler is reduced, not padded." in vision
+    assert "Weekday target is 8.0h including the Recording Hours line." in vision
