@@ -15,3 +15,14 @@ def test_harvest_lesson_weekday_mock_phrase_contiguous():
     )
     assert "mock empty.html must use weekdays not Saturdays" in skill
     assert "github: https://github.com/SimonBarnett/hours-mcp" in skill
+
+
+def test_harvest_lesson_phase0_pytest_testable_contiguous():
+    """MRB #35: phase-0 pytest required before MRB PASS on rule PRs."""
+    skill = (ROOT / ".grok" / "skills" / "harvest-agent-skills" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        "Testable section requires phase-0 pytest like tests/test_rule_wbs_suffix.py before MRB PASS"
+        in skill
+    )
