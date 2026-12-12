@@ -87,7 +87,7 @@ public class LoginTests
 
     static string RunHoursAgentCaptureStdout()
     {
-        string dll = Path.Combine(AppContext.BaseDirectory, "HoursAgent.dll");
+        string dll = Path.Combine(AppContext.BaseDirectory, "hours-mcp.dll");
         var psi = new ProcessStartInfo
         {
             FileName = "dotnet",
