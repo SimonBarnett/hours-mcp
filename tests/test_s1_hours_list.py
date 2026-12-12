@@ -79,5 +79,13 @@ def test_s1_list_performs_no_odata_post(built_dll: Path) -> None:
     assert "odata_post_count=0" in proc.stdout
 
 
+def test_s1_list_does_not_use_non_canonical_hour_fields() -> None:
+    """Vision S1 fail-when: started_at / customer_slug must not appear in source."""
+    for rel in ("HoursEntry.cs", "ListCommand.cs"):
+        src = (ROOT / "src" / "HoursAgent" / rel).read_text(encoding="utf-8")
+        for bad in ("started_at", "customer_slug"):
+            assert bad not in src
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__]))
