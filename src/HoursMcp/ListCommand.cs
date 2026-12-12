@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.Json;
+
 namespace HoursMcp;
 
 public static class ListCommand
@@ -11,7 +14,12 @@ public static class ListCommand
             return 1;
         }
 
-        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", out var londonDate))
+        if (!DateOnly.TryParseExact(
+                dateText,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var londonDate))
         {
             Console.Error.WriteLine("list requires --date yyyy-mm-dd");
             return 1;
@@ -24,9 +32,19 @@ public static class ListCommand
             return 2;
         }
 
-        var ids = BobHours.EntryIdsForLondonDate(fetch.Body, londonDate);
+        IReadOnlyList<string> ids;
+        try
+        {
+            ids = BobHours.EntryIdsForLondonDate(fetch.Body, londonDate);
+        }
+        catch (JsonException)
+        {
+            Console.Error.WriteLine("hours JSON invalid");
+            return 2;
+        }
 
-        Console.WriteLine("hours-mcp list " + londonDate.ToString("yyyy-MM-dd") + " user=" + user);
+        Console.WriteLine(
+            "hours-mcp list " + londonDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " user=" + user);
         Console.WriteLine("id");
         foreach (var id in ids)
             Console.WriteLine(id);
