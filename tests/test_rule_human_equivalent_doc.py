@@ -29,5 +29,23 @@ def test_rule_doc_refines_vision_trust_line():
 
 def test_rule_doc_has_required_sections():
     text = RULE.read_text(encoding="utf-8")
-    for heading in ("## Rule", "## Why", "## Source", "## Testable"):
+    for heading in ("## Rule", "## Why", "## Source", "## Refines", "## Testable"):
         assert heading in text
+
+
+def test_rule_doc_book_completed_work_only_contiguous():
+    text = RULE.read_text(encoding="utf-8")
+    assert "Book completed work only." in text
+
+
+def test_rule_doc_testable_set_aside_and_overlap_fixture_phrases():
+    text = RULE.read_text(encoding="utf-8")
+    assert "two overlapping 3h entries for the same work drafts no more than 3h" in text
+    assert "is listed as `set_aside` and is not in the draft total" in text
+
+
+def test_evidence_sources_rule_points_at_human_equivalent_effort():
+    evidence = (ROOT / "docs" / "rules" / "evidence-sources.md").read_text(
+        encoding="utf-8"
+    )
+    assert "see `human-equivalent-effort.md`" in evidence
