@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hours MCP</title>
+  <style>
+    :root { --ink: #0f1419; --paper: #f4f1ea; --charcoal: #1c1915; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Georgia, serif; }
+    header { background: var(--charcoal); color: #fff; display: flex; gap: 1.5rem; align-items: center; padding: 0.8rem 1.2rem; }
+    header a { color: #fff; text-decoration: none; }
+    header img.mark { width: 28px; height: 28px; }
+    main { padding: 2rem; max-width: 40rem; }
+    .btn { background: var(--charcoal); color: #fff; padding: 0.4rem 0.8rem; display: inline-block; }
+    pre, .mermaid { color: var(--ink); background: #fff; padding: 1rem; }
+  </style>
+</head>
+<body>
+<header>
+  <img class="mark" alt="Hours clock" src="../../../assets/hours-clock.svg">
+  <strong>Hours</strong>
+  <nav>
+    <a href="https://bob.ntsa.uk/">Home</a>
+    <a href="https://bob.ntsa.uk/downloads">Downloads</a>
+    <a href="https://github.com/SimonBarnett/hours-mcp"><img alt="GitHub mark" src="https://bob.ntsa.uk/assets/agents/github-mark.png"></a>
+  </nav>
+</header>
+<main>
+  <h1>Hours MCP</h1>
+  <p>Catalog at https://hours-mcp.ntsa.uk/mcp. The mark is a clock, not the Priority icon.</p>
+  <p><a class="btn" href="https://bob.ntsa.uk/downloads">Downloads</a></p>
+  <h2>Skills</h2>
+  <ul>
+    <li>harvest — harvest-agent-skills (SimonBarnett/hours-mcp)</li>
+  </ul>
+  <pre class="mermaid">flowchart LR
+  operator[Operator] --> catalog[HoursCatalog]</pre>
+</main>
+</body>
+</html>

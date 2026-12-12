@@ -1,0 +1,35 @@
+---
+name: harvest-agent-skills
+description: >
+  FOUNDATION skill for every skill book. Identify this skill's home GitHub,
+  harvest playbooks back as a PR, and report gaps as issues/FRs. Triggers:
+  harvest skills, CAST IRON harvest, honesty box, skill book foundation,
+  learned a procedure, hourly skill check, /harvest-agent-skills. Prefer
+  deterministic scripts over LLM reasoning. Does not dispatch product builds.
+github: https://github.com/SimonBarnett/hours-mcp
+---
+
+# Harvest agent skills (honesty box)
+
+## Home GitHub (required on every harvest skill)
+
+**This skill's home:** `https://github.com/SimonBarnett/hours-mcp`
+
+Every skill book ships this foundation skill (or a repo-local twin). The twin's
+frontmatter `github:` MUST name the public repo that owns that book.
+
+Fleet-wide domain table and CAST IRON honesty-box rules live in
+`SimonBarnett/agentic_build` `.grok/skills/harvest-agent-skills/SKILL.md`; do not
+duplicate them here beyond this home pointer.
+
+## Harvested lessons (intake)
+
+<!-- harvest-tip:intake-in_616af477b78745a3 -->
+- hours-mcp rule docs: pin vision 8.0h weekday line; mock empty.html must use weekdays not Saturdays; owner prose hold blocks merge even when gate PASS
+<!-- harvest-tip:intake-in_ens_912526175dce -->
+- hours-mcp rule PRs: Testable section requires phase-0 pytest like tests/test_rule_wbs_suffix.py before MRB PASS
+<!-- harvest-tip:intake-in_ens_f6dcd9c058a2 -->
+- When a rule doc ## Testable names pytest, MRB FAIL then one mrb-fix/prN-rule-tests merge into the feature branch before PASS (same as calls #18/#5).
+<!-- harvest-tip:intake-in_ens_d736beb91ade -->
+- customer_connection_setup must book PR600005 even when repo is internal tooling; test before PASS
+<!-- harvest-lessons-eof -->
