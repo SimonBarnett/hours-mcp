@@ -1,0 +1,117 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace HoursAgent.LoginTests;
+
+public class LoginTests
+{
+    const string FixtureUsername = "SimonB.fixture";
+
+    [Fact]
+    public void Hours_query_user_equals_credman_fixture_username()
+    {
+        string? prevUser = Environment.GetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv);
+        try
+        {
+            Environment.SetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv, FixtureUsername);
+            var signIn = MedatechSignIn.Resolve();
+            Assert.True(signIn.Ok, signIn.Detail);
+            Assert.Equal(FixtureUsername, signIn.Username);
+
+            string? capturedUrl = null;
+            HoursListClient.TestFetchOverride = url =>
+            {
+                capturedUrl = url;
+                return new HoursListClient.HoursFetchOutcome(true, "[]", "");
+            };
+            var fetch = HoursListClient.Fetch(signIn.Username!);
+            Assert.True(fetch.Ok, fetch.Detail);
+            Assert.NotNull(capturedUrl);
+            Assert.Equal(
+                HoursListClient.HoursBaseUrl + "?user=" + Uri.EscapeDataString(FixtureUsername),
+                capturedUrl);
+        }
+        finally
+        {
+            HoursListClient.TestFetchOverride = null;
+            Environment.SetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv, prevUser);
+        }
+    }
+
+    [Fact]
+    public void Password_leak_fail_when_secret_appears_in_stdout()
+    {
+        const string secret = "fixture-test-password-do-not-print";
+        string fixturePath = Path.Combine(Path.GetTempPath(), "hours-agent-login-test-" + Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(fixturePath, "[]");
+        string? prevUser = Environment.GetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv);
+        string? prevPass = Environment.GetEnvironmentVariable(PriorityAgentCredMan.TestPasswordEnv);
+        string? prevFixture = Environment.GetEnvironmentVariable("HOURS_AGENT_HOURS_JSON");
+        try
+        {
+            Environment.SetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv, FixtureUsername);
+            Environment.SetEnvironmentVariable(PriorityAgentCredMan.TestPasswordEnv, secret);
+            Environment.SetEnvironmentVariable("HOURS_AGENT_HOURS_JSON", fixturePath);
+
+            string stdout = RunHoursAgentCaptureStdout();
+            Assert.DoesNotContain(secret, stdout, StringComparison.Ordinal);
+            Assert.Contains("user=" + FixtureUsername, stdout, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv, prevUser);
+            Environment.SetEnvironmentVariable(PriorityAgentCredMan.TestPasswordEnv, prevPass);
+            Environment.SetEnvironmentVariable("HOURS_AGENT_HOURS_JSON", prevFixture);
+            try { File.Delete(fixturePath); } catch { /* ignore */ }
+        }
+    }
+
+    [Fact]
+    public void Source_must_not_log_or_print_password()
+    {
+        string srcRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "HoursAgent"));
+        if (!Directory.Exists(srcRoot))
+            srcRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "src", "HoursAgent"));
+        foreach (string name in new[] { "Program.cs", "PriorityAgentCredMan.cs", "MedatechSignIn.cs", "HoursListClient.cs" })
+        {
+            string path = Path.Combine(srcRoot, name);
+            Assert.True(File.Exists(path), "missing " + name);
+            string text = File.ReadAllText(path);
+            Assert.False(Regex.IsMatch(text, @"Console\.WriteLine\([^)]*password", RegexOptions.IgnoreCase),
+                name + " must not WriteLine password");
+            Assert.False(Regex.IsMatch(text, @"Info\s*\([^)]*password", RegexOptions.IgnoreCase),
+                name + " must not log password");
+        }
+    }
+
+    static string RunHoursAgentCaptureStdout()
+    {
+        string dll = Path.Combine(AppContext.BaseDirectory, "HoursAgent.dll");
+        var psi = new ProcessStartInfo
+        {
+            FileName = "dotnet",
+            Arguments = "exec \"" + dll + "\"",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        foreach (string name in new[]
+                 {
+                     PriorityAgentCredMan.TestUsernameEnv,
+                     PriorityAgentCredMan.TestPasswordEnv,
+                     "HOURS_AGENT_HOURS_JSON",
+                 })
+        {
+            string? value = Environment.GetEnvironmentVariable(name);
+            if (value is not null)
+                psi.Environment[name] = value;
+        }
+
+        using var proc = Process.Start(psi);
+        Assert.NotNull(proc);
+        string stdout = proc.StandardOutput.ReadToEnd();
+        proc.WaitForExit(10_000);
+        return stdout;
+    }
+}
