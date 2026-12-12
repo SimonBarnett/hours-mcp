@@ -87,6 +87,10 @@ Console wireframes. Static HTML transcripts of stdout. No PNG.
 ## UNKNOWN
 
 - Exact Credential Manager target name (read later from Priority Agent config; do not invent; never record the secret).
+
+## Public host addendum (2026-12-12)
+
+The approved host and Hours agent surface is `docs/feature-request-hours-public-host-2026-12-12.md`. The stdout mocks in `docs/mocks/` stay the draft transcript. Catalog and agent wireframes are under `docs/mocks/hours-host/` and `docs/mocks/hours-agent/`. The Hours mark is a new clock icon, not the Priority icon.
 - Medatech UK OData base URL (operator allowlist only; do not invent).
 - Mail/calendar/Teams API: Outlook COM on the PC vs Microsoft Graph. Pick in Phase 1 from what the PC already has signed in.
 - `TRANSORDER_q` entity name confirmed on that company.
