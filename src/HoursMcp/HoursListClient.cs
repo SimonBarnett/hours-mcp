@@ -30,7 +30,14 @@ public static class HoursListClient
         {
             if (!File.Exists(fixture))
                 return new HoursFetchOutcome(false, "", "hours fixture missing: " + fixture);
-            return new HoursFetchOutcome(true, File.ReadAllText(fixture), "");
+            try
+            {
+                return new HoursFetchOutcome(true, File.ReadAllText(fixture), "");
+            }
+            catch (IOException ex)
+            {
+                return new HoursFetchOutcome(false, "", "hours fixture read failed (" + ex.GetType().Name + ")");
+            }
         }
 
         try
