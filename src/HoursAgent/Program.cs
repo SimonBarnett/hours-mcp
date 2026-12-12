@@ -6,8 +6,18 @@ public static class Program
     {
         if (args.Length > 0 && string.Equals(args[0], "--help", StringComparison.OrdinalIgnoreCase))
         {
-            Console.WriteLine("HoursAgent — Medatech UK hours (CredMan username only on webhook).");
+            Console.WriteLine("hours-mcp — Medatech UK hours (CredMan username on webhook when not using list --user).");
+            Console.WriteLine("  hours-mcp list --user <login> --date <yyyy-mm-dd>");
             return 0;
+        }
+
+        if (args.Length > 0 && string.Equals(args[0], "list", StringComparison.OrdinalIgnoreCase))
+            return ListCommand.Run(args.Skip(1).ToArray());
+
+        if (args.Length > 0 && string.Equals(args[0], "--approve", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.Error.WriteLine("--approve is not available in Phase 0.");
+            return 2;
         }
 
         var signIn = MedatechSignIn.Resolve();
