@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLOCK = ROOT / "assets" / "hours-clock.ico"
+SVG = ROOT / "assets" / "hours-clock.svg"
 PRIORITY_FIXTURE = ROOT / "tests" / "fixtures" / "priority.ico"
 
 _ICO_HEADER = struct.Struct("<HHH")
@@ -62,6 +63,14 @@ def _images_by_size(path: Path) -> dict[tuple[int, int], bytes]:
 
 def test_hours_clock_ico_exists():
     assert CLOCK.is_file(), f"missing {CLOCK.relative_to(ROOT)}"
+
+
+def test_hours_clock_svg_companion_exists():
+    """MRB #55: PR pairs the raster mark with the clock SVG source art."""
+    assert SVG.is_file(), f"missing {SVG.relative_to(ROOT)}"
+    text = SVG.read_text(encoding="utf-8")
+    assert "Hours clock" in text
+    assert "priority" not in text.casefold()
 
 
 def test_hours_clock_ico_is_valid_container():
