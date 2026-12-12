@@ -5,8 +5,9 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
 FULL_DAY_HOURS = 8.0
-_RULE = Path("docs/rules/human-equivalent-effort.md")
+_RULE = ROOT / "docs" / "rules" / "human-equivalent-effort.md"
 
 
 @dataclass(frozen=True)
