@@ -43,6 +43,10 @@ export function draftDay({ date, activities } = {}) {
       });
       continue;
     }
+    if (/^(arrival|travel)\b/i.test(String(raw.description || "")) && raw.travel !== true) {
+      setAside.push({ item: label, reason: "not_the_employees_journey" });
+      continue;
+    }
     const evidence = Array.isArray(raw.evidence) ? raw.evidence.length : Number(raw.evidence_count ?? 1);
     const blankRepo = raw.repo_url != null && !String(raw.repo_url).trim();
     const kind = raw.kind || "";
