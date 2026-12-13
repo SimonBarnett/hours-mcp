@@ -2,6 +2,6 @@
 
 Independent second-seat corroboration of [PR #70](https://github.com/SimonBarnett/hours-mcp/pull/70) / MRB job #70 / FR #1 S1 list path.
 
-- Agent: https://cursor.com/agents/bc-f31af4b0-1298-405d-8c60-9b5758a4e02a
+- Agent: https://cursor.com/agents/bc-ce7421cd-a236-41c7-aad4-7d2f6a692571
 - Feature tree baseline: `7d09a200` (`2234d80`, [PR #70](https://github.com/SimonBarnett/hours-mcp/pull/70) tip)
 - Verdict: **PASS** (see PR body)
