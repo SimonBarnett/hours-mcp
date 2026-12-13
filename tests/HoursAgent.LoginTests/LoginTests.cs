@@ -40,6 +40,12 @@ public class LoginTests
         Assert.Contains(url, prompt);
         Assert.Contains("company " + ODataLogin.Company, prompt);
         Assert.Contains("unreported hours for SimonB", prompt);
+        Assert.Contains("weekday under 8.0", prompt);
+        Assert.Contains("repo_url is blank", prompt);
+        Assert.False(HoursClose.BillableCloseAllowed(0, "https://github.com/SimonBarnett/hours-mcp"));
+        Assert.False(HoursClose.BillableCloseAllowed(2, "  "));
+        Assert.True(HoursClose.BillableCloseAllowed(1, "https://github.com/SimonBarnett/hours-mcp"));
+        Assert.False(HoursClose.KeepWithdrawnProbe("", "", ""));
         Assert.Contains("calendar, Outlook, Teams", prompt);
         Assert.Equal("SimonB", start.Environment["HOURS_AGENT_USER"]);
         Assert.Equal(url, start.Environment["HOURS_AGENT_HOURS_URL"]);
