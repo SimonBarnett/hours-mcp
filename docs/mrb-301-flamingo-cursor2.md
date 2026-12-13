@@ -1,0 +1,8 @@
+# MRB #301 (flamingo-cursor2)
+
+Independent corroboration of [PR #301](https://github.com/SimonBarnett/hours-mcp/pull/301) (redqueen-cursor1 MRB #290) / FR #1 S1 list path.
+
+- Agent: https://cursor.com/agents/bc-e7f9a7a7-e3d9-476a-910a-952a2c340fd8
+- Subject tip: `c567d38` on `cursor/bc-6eb82837-4948-4e85-82c7-d23ecf571718-ec69`
+- Feature tree baseline: `a8d0b9ec` (`51992b1` / `e3e1c8f`)
+- Verdict: **PASS** (see PR body)
