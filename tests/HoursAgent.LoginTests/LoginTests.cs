@@ -21,6 +21,41 @@ public class LoginTests
         Assert.Equal("https://plan-mcp.ntsa.uk/mcp", weights.McpUrls["plan-mcp"]);
     }
 
+    [Fact]
+    public void Prompt_passes_hours_url_user_and_odata_company()
+    {
+        var weights = new HoursWeights("grok-4.7", "low", new Dictionary<string, string>());
+        string url = HoursListClient.BuildListUrl("SimonB");
+        var start = weights.GrokStart("SimonB", url, "C:\\hours.json", true);
+        string prompt = start.ArgumentList[start.ArgumentList.Count - 1];
+        Assert.Contains("Medatech user SimonB", prompt);
+        Assert.Contains(url, prompt);
+        Assert.Contains("company " + ODataLogin.Company, prompt);
+        Assert.Contains("unreported hours for SimonB", prompt);
+        Assert.Contains("calendar, Outlook, Teams", prompt);
+        Assert.Equal("SimonB", start.Environment["HOURS_AGENT_USER"]);
+        Assert.Equal(url, start.Environment["HOURS_AGENT_HOURS_URL"]);
+        Assert.DoesNotContain("password", prompt, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void OData_check_rejects_a_base_that_is_not_allowlisted()
+    {
+        string? prev = Environment.GetEnvironmentVariable("PRIORITY_AGENT_ODATA_BASE");
+        try
+        {
+            Environment.SetEnvironmentVariable("PRIORITY_AGENT_ODATA_BASE", "https://example.invalid/odata/Priority");
+            var result = ODataLogin.Check("SimonB", "secret-not-for-stdout");
+            Assert.False(result.Ok);
+            Assert.Contains("not allowlisted", result.Detail);
+            Assert.DoesNotContain("secret-not-for-stdout", result.Detail);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("PRIORITY_AGENT_ODATA_BASE", prev);
+        }
+    }
+
     const string FixtureUsername = "SimonB.fixture";
 
     [Fact]

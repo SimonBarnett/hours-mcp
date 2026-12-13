@@ -28,6 +28,11 @@ public static class PriorityAgentCredMan
         return TryReadPasswordBlob(target, out string? password) && !string.IsNullOrEmpty(password);
     }
 
+    public static string? ReadPassword(string? target = null)
+    {
+        return TryReadPasswordBlob(target, out string? password) ? password : null;
+    }
+
     public static bool Write(string username, string password, string? target = null)
     {
         username = (username ?? "").Trim();
