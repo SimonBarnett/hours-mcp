@@ -77,16 +77,13 @@ public static class Program
 
         var fetch = HoursListClient.Fetch(user);
         if (!fetch.Ok)
-        {
-            Console.Error.WriteLine(fetch.Detail);
-            return 2;
-        }
+            Console.Error.WriteLine(fetch.Detail + " Starting the agent without a hours file.");
 
         if (!ShouldStayOpen())
-            return 0;
+            return fetch.Ok ? 0 : 2;
 
         string hoursPath = Path.Combine(Path.GetTempPath(), "hours-agent-" + Guid.NewGuid().ToString("N") + ".json");
-        File.WriteAllText(hoursPath, fetch.Body);
+        File.WriteAllText(hoursPath, fetch.Ok ? fetch.Body : "[]");
         try
         {
             HoursWeights weights;
@@ -101,7 +98,7 @@ public static class Program
             }
             weights.EnsureHoursCatalog();
             HoursWeights.RegisterMcps(weights.McpUrls);
-            using var grok = Process.Start(weights.GrokStart(hoursPath));
+            using var grok = Process.Start(weights.GrokStart(hoursPath, fetch.Ok));
             grok?.WaitForExit();
             return grok?.ExitCode ?? 4;
         }

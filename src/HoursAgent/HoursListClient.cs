@@ -34,16 +34,20 @@ public static class HoursListClient
 
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
             using var resp = http.GetAsync(url).GetAwaiter().GetResult();
             if (!resp.IsSuccessStatusCode)
                 return new HoursFetchOutcome(false, "", "hours GET HTTP " + (int)resp.StatusCode);
             string body = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HoursFetchOutcome(true, body, "");
         }
+        catch (TaskCanceledException)
+        {
+            return new HoursFetchOutcome(false, "", "The hours webhook did not answer in time (" + url + ").");
+        }
         catch (Exception ex)
         {
-            return new HoursFetchOutcome(false, "", "hours GET failed (" + ex.GetType().Name + ")");
+            return new HoursFetchOutcome(false, "", "The hours webhook failed (" + ex.Message + ").");
         }
     }
 }
