@@ -20,3 +20,5 @@ def test_program_allocates_a_console_and_waits():
     assert "mcp add --transport http" in weights
     assert "SimonBarnett/hours-mcp" in weights
     assert "EnsureHoursCatalog" in weights
+    assert "ExplainFailure" in weights
+    assert "StandardError" in weights

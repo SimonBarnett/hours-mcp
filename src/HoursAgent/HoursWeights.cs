@@ -29,10 +29,26 @@ public sealed class HoursWeights
         };
         using var proc = Process.Start(start) ?? throw new InvalidOperationException("agentbase-cli did not start");
         string json = proc.StandardOutput.ReadToEnd();
+        string err = proc.StandardError.ReadToEnd();
         proc.WaitForExit(15000);
         if (proc.ExitCode != 0)
-            throw new InvalidOperationException("agentbase-cli Hours exited " + proc.ExitCode);
+            throw new InvalidOperationException(ExplainFailure(proc.ExitCode, err));
         return Parse(json);
+    }
+
+    public static string ExplainFailure(int exitCode, string stderr)
+    {
+        var lines = (stderr ?? "")
+            .Split('\n')
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0)
+            .Take(2)
+            .ToArray();
+        if (lines.Length > 0)
+            return string.Join(" ", lines);
+        if (exitCode == unchecked((int)0x80008096))
+            return "The .NET 8 runtime is not installed, so agentbase-cli cannot load the Hours model.";
+        return "agentbase-cli Hours failed (exit " + exitCode + ").";
     }
 
     public static HoursWeights Parse(string json)
