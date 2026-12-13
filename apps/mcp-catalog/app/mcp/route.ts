@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       { status: 400, headers: responseHeaders },
     );
   }
-  const result = handleMcp(body, requestOrigin(req));
+  const result = await handleMcp(body, requestOrigin(req));
   if (result === null) return new NextResponse(null, { status: 204, headers: responseHeaders });
   return NextResponse.json(result, { headers: responseHeaders });
 }
