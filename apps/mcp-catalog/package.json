@@ -7,7 +7,7 @@
     "dev": "npm run sync-skills && next dev",
     "build": "npm run sync-skills && next build",
     "start": "next start",
-    "test": "node --test lib/unreported.test.mjs"
+    "test": "node --test lib/unreported.test.mjs lib/draft.test.mjs"
   },
   "engines": {
     "node": ">=20"
