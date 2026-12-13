@@ -26,3 +26,4 @@ Vision S2 and S3 cover approval and read-back. This adds the pre-post duplicate 
 - `tests/test_rule_duplicates.py`: `--approve` for a day whose fake OData already has rows posts nothing and exits non-zero.
 - `tests/test_rule_gaps.py`: a 5h-evidenced day drafts 5h, prints `gap 3.0`, and adds no filler line.
 - The same test: an operator override line is marked `stated`.
+- `tests/test_fr1372_simonb_weekday_shortfalls.py`: weekday shortfall math for SimonB live totals (2026-11-18 at 5.50h, 2026-12-11 at 0.00h) and no shortfall draft while billable webhook rows lack evidence or `repo_url`.
