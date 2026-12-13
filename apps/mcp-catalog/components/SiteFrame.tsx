@@ -14,7 +14,7 @@ export function SiteFrame(props: {
     <div className="shell">
       <header className="site-header">
         <a className="brand" href="/">
-          <img className="brand-logo" src="https://bob.ntsa.uk/jeeves/assets/ntsa-gut-logo.png" alt="NTSA" width={36} height={36} />
+          <img className="brand-logo" src="/hours-clock.ico" alt="Hours clock" width={36} height={36} />
           <span className="brand-text">
             <strong>{props.host}</strong>
             <span>{props.tagline}</span>
