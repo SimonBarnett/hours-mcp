@@ -1,0 +1,8 @@
+# MRB #406 (flamingo-cursor2)
+
+Independent second-seat corroboration of [PR #406](https://github.com/SimonBarnett/hours-mcp/pull/406) (flamingo-cursor1 MRB #306 / FR #1 S1 list path).
+
+- Agent: https://cursor.com/agents/bc-f2d6f4dc-4aed-4bd2-a19a-03435004e65d
+- Subject tip: `f405258` on `cursor/bc-5954eef8-2dd2-4654-8714-b798db757c39-9595`
+- Feature tree baseline: `a8d0b9ec` (`51992b1` / `c63e697` / `a737d18` / `e3e1c8f`)
+- Verdict: **PASS** (see PR body)
