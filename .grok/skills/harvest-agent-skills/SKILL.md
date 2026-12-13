@@ -36,4 +36,6 @@ duplicate them here beyond this home pointer.
 - Hours-agent harvest home is SimonBarnett/hours-mcp. Always pass -Repo SimonBarnett/hours-mcp to Invoke-BobiverseHarvest.ps1 and Report-BobiverseIntakeIssue.ps1. Do not file Hours lessons on bobiverse or on the customer repo_url stored on an hour row.
 <!-- harvest-tip:intake-in_1a13fc3cd2e9456b -->
 - CAST IRON hours query uses CredMan generic target CE/Priority/Medatech (login user) and GET TRANSORDER_q on https://priority.medatecherp.co.uk company live. Sum TQUANT by CURDATE. A weekday under 8.0 hours is unreported.
+<!-- harvest-tip:unreported-hours-tool -->
+- Call hours-mcp tool unreported_hours. The first call returns a compact webhook digest and one OData URL. The second call passes booked day totals and returns weekdays under 8.0. Do not read the webhook body. Open calendar, mail, and Teams only for dates in short, subjects and durations only.
 <!-- harvest-lessons-eof -->
