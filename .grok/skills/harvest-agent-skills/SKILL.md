@@ -32,4 +32,6 @@ duplicate them here beyond this home pointer.
 - When a rule doc ## Testable names pytest, MRB FAIL then one mrb-fix/prN-rule-tests merge into the feature branch before PASS (same as calls #18/#5).
 <!-- harvest-tip:intake-in_ens_d736beb91ade -->
 - customer_connection_setup must book PR600005 even when repo is internal tooling; test before PASS
+<!-- harvest-tip:intake-in_6d66b77baa4747e0 -->
+- Hours-agent harvest home is SimonBarnett/hours-mcp. Always pass -Repo SimonBarnett/hours-mcp to Invoke-BobiverseHarvest.ps1 and Report-BobiverseIntakeIssue.ps1. Do not file Hours lessons on bobiverse or on the customer repo_url stored on an hour row.
 <!-- harvest-lessons-eof -->
