@@ -105,7 +105,8 @@ public static class Program
             }
             HoursWeights.RegisterMcps(weights.McpUrls);
             string hoursUrl = HoursListClient.BuildListUrl(user);
-            using var grok = Process.Start(weights.GrokStart(user, hoursUrl, hoursPath, fetch.Ok));
+            string credFile = MedatechCredFile.Write(user);
+            using var grok = Process.Start(weights.GrokStart(user, hoursUrl, hoursPath, credFile, fetch.Ok));
             grok?.WaitForExit();
             return grok?.ExitCode ?? 4;
         }

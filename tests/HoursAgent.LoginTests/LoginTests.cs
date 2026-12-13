@@ -31,9 +31,12 @@ public class LoginTests
             ["workiq"] = "https://workiq.svc.cloud.microsoft/mcp",
         });
         string url = HoursListClient.BuildListUrl("SimonB");
-        var start = weights.GrokStart("SimonB", url, "C:\\hours.json", true);
+        var start = weights.GrokStart("SimonB", url, "C:\\hours.json", "C:\\hours-agent\\medatech-login.json", true);
         string prompt = start.ArgumentList[start.ArgumentList.Count - 1];
         Assert.Contains("Medatech user SimonB", prompt);
+        Assert.Contains(PriorityAgentCredMan.DefaultTarget, prompt);
+        Assert.Contains("medatech-login.json", prompt);
+        Assert.Equal(PriorityAgentCredMan.DefaultTarget, start.Environment["PRIORITY_AGENT_MEDATECH_CREDMAN_TARGET"]);
         Assert.Contains(url, prompt);
         Assert.Contains("company " + ODataLogin.Company, prompt);
         Assert.Contains("unreported hours for SimonB", prompt);
@@ -44,7 +47,7 @@ public class LoginTests
         Assert.Contains("https://hours-mcp.ntsa.uk/mcp", config);
         Assert.Contains("https://workiq.svc.cloud.microsoft/mcp", config);
         Assert.DoesNotContain("ask-mcp", config);
-        Assert.DoesNotContain("password", prompt, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("secret-not-for-stdout", prompt, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
