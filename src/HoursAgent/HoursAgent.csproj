@@ -6,5 +6,6 @@
     <Nullable>enable</Nullable>
     <AssemblyName>HoursAgent</AssemblyName>
     <RootNamespace>HoursAgent</RootNamespace>
+    <ApplicationIcon>..\..\assets\hours-clock.ico</ApplicationIcon>
   </PropertyGroup>
 </Project>
