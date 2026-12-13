@@ -269,8 +269,18 @@ public sealed class HoursWeights
         start.Environment["HOURS_AGENT_USER"] = user;
         start.Environment["HOURS_AGENT_HOURS_URL"] = hoursUrl;
         start.Environment["HOURS_AGENT_HOURS_JSON"] = hoursPath;
+        start.Environment["GROK_CONFIG"] = GrokConfigJson();
         UseGrokHome(start);
         return start;
+    }
+
+    /// <summary>Selected MCP URLs for this grok process. grok reads mcp_servers from GROK_CONFIG.</summary>
+    public string GrokConfigJson()
+    {
+        var servers = new Dictionary<string, Dictionary<string, string>>();
+        foreach (var pair in McpUrls)
+            servers[pair.Key] = new Dictionary<string, string> { ["url"] = pair.Value };
+        return JsonSerializer.Serialize(new Dictionary<string, object> { ["mcp_servers"] = servers });
     }
 
     static string Text(JsonElement root, string name) =>
