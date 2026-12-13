@@ -99,6 +99,7 @@ public static class Program
                 Console.Error.WriteLine("agentBase: " + ex.Message);
                 return 3;
             }
+            weights.EnsureHoursCatalog();
             HoursWeights.RegisterMcps(weights.McpUrls);
             using var grok = Process.Start(weights.GrokStart(hoursPath));
             grok?.WaitForExit();

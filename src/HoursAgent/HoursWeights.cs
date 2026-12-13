@@ -65,6 +65,16 @@ public sealed class HoursWeights
         return new HoursWeights(model, effort, urls);
     }
 
+    public const string HoursMcpUrl = "https://hours-mcp.ntsa.uk/mcp";
+
+    public const string HarvestHome = "SimonBarnett/hours-mcp";
+
+    public void EnsureHoursCatalog()
+    {
+        if (!McpUrls.ContainsKey("hours-mcp"))
+            McpUrls["hours-mcp"] = HoursMcpUrl;
+    }
+
     public static void RegisterMcps(IReadOnlyDictionary<string, string> urls)
     {
         foreach (var pair in urls)
@@ -90,7 +100,12 @@ public sealed class HoursWeights
             args.Add(Effort);
         }
         args.Add("The hours for this session are in " + hoursPath
-            + ". Read that file when you need them. Do not print the file contents unless asked.");
+            + ". Read that file when you need them. Do not print the file contents unless asked. "
+            + "Harvest every lesson and gap to " + HarvestHome
+            + " only. Use Invoke-BobiverseHarvest.ps1 -Repo " + HarvestHome
+            + " and intake -Repo " + HarvestHome
+            + ". The harvest-agent-skills home is https://github.com/" + HarvestHome
+            + ". Do not file Hours lessons on any other repo.");
         var start = new ProcessStartInfo("grok")
         {
             UseShellExecute = false,
