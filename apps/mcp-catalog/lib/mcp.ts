@@ -10,15 +10,30 @@ import {
 
 const PROTOCOL = "2024-11-05";
 const SERVER = { name: "Hours", version: "0.1.0" };
+
+/** Shown on initialize. Clients should follow this instead of reading the webhook body. */
+export const SERVER_INSTRUCTIONS = [
+  "Hours MCP tools: list_catalog, get_skill, unreported_hours.",
+  "unreported_hours is two calls. First: user only. Response has hours_by_day counts and odata.url. short is null.",
+  "Read CredMan target " + CREDMAN_TARGET + ", GET odata.url, sum TQUANT by CURDATE.",
+  "Second call: same user plus booked [{date,hours}]. short lists weekdays under 8.0. A missing weekday is 0. odata is null.",
+  "Do not print the password, do not write a credentials file, and do not print the webhook body.",
+  "hours_by_day fields: date, rows, minutes, blank_repo, empty_evidence, close_blocked, customers.",
+  "Do not close a billable row when close_blocked is set (empty evidence or blank repo_url).",
+  "Do not keep an empty withdrawn probe. Calendar, mail, and Teams: subjects only, and only for dates in short.",
+].join(" ");
+
 const TOOLS = [
   {
     name: "list_catalog",
-    description: "List skills published from this repository. No secrets; markdown only.",
+    description:
+      "List skills on this MCP. No arguments. Returns host, github, and skills[{name,title,description,version,topic}]. Markdown leaflets only; no secrets.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "get_skill",
-    description: "Return one skill leaflet. JSON: name, title, version, skillMd, required[], topic.",
+    description:
+      "One skill leaflet. Argument name is the skill folder. Returns name, title, version, skillMd, required[], topic. If the catalog has one skill, name may be omitted.",
     inputSchema: {
       type: "object",
       properties: { name: { type: "string", description: "Skill folder name" } },
@@ -28,7 +43,10 @@ const TOOLS = [
   {
     name: "unreported_hours",
     description:
-      "Weekday gaps for one Medatech user. Returns hours counts by day (no descriptions, no evidence text) and, once booked totals are passed, weekdays under 8.0. First call omits booked and returns one Priority OData URL. Second call passes booked [{date,hours}] from summing TRANSORDER_q TQUANT by CURDATE. Does not post, does not print passwords, and does not return a webhook body.",
+      "Weekday gaps for one Medatech login. Required: user. Optional: from, to (London yyyy-mm-dd; default yesterday and the 41 days before it), booked [{date,hours}]. " +
+      "Call once without booked. That response has short=null, hours_by_day (counts only: date, rows, minutes, blank_repo, empty_evidence, close_blocked, customers), withdrawn_empty, and odata.url for one TRANSORDER_q GET of CURDATE and TQUANT. " +
+      "Sum TQUANT by CURDATE with CredMan " + CREDMAN_TARGET + " and call again with booked. That response has short [{date,booked,short}] for weekdays under 8.0, including missing weekdays as 0, and odata=null. " +
+      "Does not post to Priority. Does not return descriptions, evidence text, passwords, or the webhook body. Do not close a row when close_blocked is set.",
     inputSchema: {
       type: "object",
       properties: {
@@ -37,12 +55,12 @@ const TOOLS = [
         to: { type: "string", description: "London date yyyy-mm-dd inclusive. Default is yesterday." },
         booked: {
           type: "array",
-          description: "Priority day totals. Omit on the first call.",
+          description: "Priority day totals from the first call's odata.url. Omit on the first call.",
           items: {
             type: "object",
             properties: {
-              date: { type: "string" },
-              hours: { type: "number" },
+              date: { type: "string", description: "CURDATE as yyyy-mm-dd" },
+              hours: { type: "number", description: "Sum of TQUANT that day" },
             },
             required: ["date", "hours"],
             additionalProperties: false,
@@ -137,7 +155,16 @@ export async function handleMcp(body: unknown, origin = catalogPublicOrigin()): 
   const id = "id" in req ? req.id : null;
   const method = String(req.method || "");
   if (method === "initialize") {
-    return { jsonrpc: "2.0", id, result: { protocolVersion: PROTOCOL, capabilities: { tools: {} }, serverInfo: SERVER } };
+    return {
+      jsonrpc: "2.0",
+      id,
+      result: {
+        protocolVersion: PROTOCOL,
+        capabilities: { tools: {} },
+        serverInfo: SERVER,
+        instructions: SERVER_INSTRUCTIONS,
+      },
+    };
   }
   if (method === "notifications/initialized" || method === "initialized") return null;
   if (method === "tools/list") {
@@ -153,4 +180,15 @@ export async function handleMcp(body: unknown, origin = catalogPublicOrigin()): 
 
 export function listedToolNames(): string[] {
   return TOOLS.map((tool) => tool.name);
+}
+
+export function listedToolDocs() {
+  return {
+    instructions: SERVER_INSTRUCTIONS,
+    tools: TOOLS.map((tool) => ({
+      name: tool.name,
+      description: tool.description,
+      inputSchema: tool.inputSchema,
+    })),
+  };
 }

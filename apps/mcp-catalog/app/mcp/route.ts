@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { catalogPublicOrigin } from "../../lib/public-origin";
-import { corsHeaders, handleMcp, listedToolNames } from "../../lib/mcp";
+import { corsHeaders, handleMcp, listedToolDocs } from "../../lib/mcp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,13 +20,15 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: NextRequest) {
+  const docs = listedToolDocs();
   return NextResponse.json(
     {
       ok: true,
       origin: requestOrigin(req),
       transport: "POST JSON-RPC to /mcp",
       protocolVersion: "2024-11-05",
-      tools: listedToolNames(),
+      instructions: docs.instructions,
+      tools: docs.tools,
     },
     { headers: responseHeaders },
   );
