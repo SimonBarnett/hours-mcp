@@ -129,11 +129,38 @@ public sealed class HoursWeights
     {
         foreach (var pair in urls)
         {
-            Process.Start(new ProcessStartInfo("grok", "mcp add --transport http " + pair.Key + " " + pair.Value)
+            var start = new ProcessStartInfo("grok", "mcp add --transport http " + pair.Key + " " + pair.Value)
             {
                 UseShellExecute = false,
-            })?.WaitForExit(20000);
+            };
+            UseGrokHome(start);
+            Process.Start(start)?.WaitForExit(20000);
         }
+    }
+
+    /// <summary>
+    /// The tray starts this exe as LocalSystem. Grok then unpacks into
+    /// systemprofile\.grok\runtime, which it cannot write or execute.
+    /// </summary>
+    public static void UseGrokHome(ProcessStartInfo start)
+    {
+        string home = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "Bobiverse", "hours-agent");
+        Directory.CreateDirectory(home);
+        string runtime = Path.Combine(home, "runtime");
+        try
+        {
+            if (Directory.Exists(runtime))
+                Directory.Delete(runtime, recursive: true);
+        }
+        catch (IOException)
+        {
+            runtime = Path.Combine(home, "runtime-" + Guid.NewGuid().ToString("N"));
+        }
+        start.Environment["USERPROFILE"] = home;
+        start.Environment["HOME"] = home;
+        start.Environment["GROK_AGENT_HOST_RUNTIME_DIR"] = runtime;
     }
 
     public ProcessStartInfo GrokStart(string hoursPath, bool hoursLoaded = true)
@@ -165,6 +192,7 @@ public sealed class HoursWeights
         foreach (string arg in args)
             start.ArgumentList.Add(arg);
         start.Environment["HOURS_AGENT_HOURS_JSON"] = hoursPath;
+        UseGrokHome(start);
         return start;
     }
 
