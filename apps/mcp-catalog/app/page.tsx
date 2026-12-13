@@ -50,14 +50,23 @@ export default function Home() {
         </section>
         <div className="section-title"><h2>Repository</h2></div>
         <p>This catalog is built from <a href={github}>SimonBarnett/hours-mcp</a>.</p>
-        <div className="section-title"><h2>Skills ({skills.length})</h2><span>From the repo</span></div>
-        <ul className="skill-list">
-          {skills.map((skill) => (
-            <li key={skill.id}>
-              <code>{skill.id}</code> — {skill.meta.description || skill.meta.title}
-            </li>
-          ))}
-        </ul>
+        <div className="section-title"><h2>Skills ({skills.length})</h2><span>By category</span></div>
+        {[...new Set(skills.map((skill) => (skill.meta.topic || "General").trim() || "General"))].sort().map((topic) => (
+          <section key={topic}>
+            <h3>{topic}</h3>
+            <ul className="skill-list">
+              {skills.filter((skill) => ((skill.meta.topic || "General").trim() || "General") === topic).map((skill) => (
+                <li key={skill.id}>
+                  <code>{skill.id}</code> — {skill.meta.description || skill.meta.title}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <div className="section-title"><h2>How the page is wired</h2></div>
+        <pre className="mermaid">{`flowchart LR
+  browser[Browser] --> page[HoursFrontPage]
+  page --> harvest[HarvestFoundation]`}</pre>
       </>
     );
   }
