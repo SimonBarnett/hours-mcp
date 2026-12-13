@@ -21,6 +21,10 @@ def test_program_allocates_a_console_and_waits():
     assert "SimonBarnett/hours-mcp" in weights
     assert "EnsureHoursCatalog" in weights
     assert "mcpInfo" in weights
+    assert "Hours webhook URL" in weights
+    assert "unreported hours" in weights
+    assert "Outlook" in weights
+    assert "ODataLogin.Check" in text
     assert "LoadWeightsCatalog" in weights
     assert "ExplainFailure" in weights
     assert "DOTNET_ROOT" in weights

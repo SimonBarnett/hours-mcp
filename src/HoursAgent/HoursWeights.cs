@@ -210,7 +210,7 @@ public sealed class HoursWeights
         start.Environment["GROK_AGENT_HOST_RUNTIME_DIR"] = runtime;
     }
 
-    public ProcessStartInfo GrokStart(string hoursPath, bool hoursLoaded = true)
+    public ProcessStartInfo GrokStart(string user, string hoursUrl, string hoursPath, bool hoursLoaded = true)
     {
         var args = new List<string>();
         if (Model.Length > 0)
@@ -224,9 +224,15 @@ public sealed class HoursWeights
             args.Add(Effort);
         }
         string hoursLine = hoursLoaded
-            ? "The hours for this session are in " + hoursPath + ". Read that file when you need them. Do not print the file contents unless asked. "
-            : "The hours webhook did not answer, so there is no hours file for this session. Continue without it. ";
-        args.Add(hoursLine
+            ? "A copy of the webhook body is in " + hoursPath + ". Read that file when you need it. Do not print the file contents unless asked. "
+            : "The hours webhook did not answer, so there is no local hours file. Use the webhook URL. ";
+        args.Add("Medatech user " + user + ". "
+            + "Hours webhook URL " + hoursUrl + ". "
+            + "You are logged into Priority OData company " + ODataLogin.Company
+            + " at " + ODataLogin.WebUrl + ". "
+            + "Find unreported hours for " + user + " in that Priority company. "
+            + "Then look at calendar, Outlook, Teams, and the hours webhook for that user's activity. "
+            + hoursLine
             + "Harvest every lesson and gap to " + HarvestHome
             + " only. Use Invoke-BobiverseHarvest.ps1 -Repo " + HarvestHome
             + " and intake -Repo " + HarvestHome
@@ -238,6 +244,8 @@ public sealed class HoursWeights
         };
         foreach (string arg in args)
             start.ArgumentList.Add(arg);
+        start.Environment["HOURS_AGENT_USER"] = user;
+        start.Environment["HOURS_AGENT_HOURS_URL"] = hoursUrl;
         start.Environment["HOURS_AGENT_HOURS_JSON"] = hoursPath;
         UseGrokHome(start);
         return start;

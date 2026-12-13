@@ -75,6 +75,18 @@ public static class Program
         string user = signIn.Username;
         Console.WriteLine("HoursAgent signed in Medatech UK user=" + user);
 
+        if (ShouldStayOpen())
+        {
+            string? password = PriorityAgentCredMan.ReadPassword();
+            var odata = ODataLogin.Check(user, password ?? "");
+            if (!odata.Ok)
+            {
+                Console.Error.WriteLine(odata.Detail);
+                return 2;
+            }
+            Console.WriteLine(odata.Detail + " user=" + user);
+        }
+
         var fetch = HoursListClient.Fetch(user);
         if (!fetch.Ok)
             Console.Error.WriteLine(fetch.Detail + " Starting the agent without a hours file.");
@@ -98,7 +110,8 @@ public static class Program
             }
             weights.EnsureHoursCatalog();
             HoursWeights.RegisterMcps(weights.McpUrls);
-            using var grok = Process.Start(weights.GrokStart(hoursPath, fetch.Ok));
+            string hoursUrl = HoursListClient.BuildListUrl(user);
+            using var grok = Process.Start(weights.GrokStart(user, hoursUrl, hoursPath, fetch.Ok));
             grok?.WaitForExit();
             return grok?.ExitCode ?? 4;
         }
