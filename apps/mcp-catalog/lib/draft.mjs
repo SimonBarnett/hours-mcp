@@ -2,6 +2,7 @@
 
 export const RECORDING_PROJECT = "PR17000010";
 export const INTERNAL_IT_PROJECT = "PR600005";
+export const INTERNAL_CALLS_PROJECT = "PR17000011";
 export const PDES_MAX = 60;
 const INTERNAL_REPOS = ["a-search", "bobiverse", "priority-mcp", "priority-branding", "hours-mcp"];
 
@@ -22,6 +23,7 @@ function labelOf(raw) {
 export function draftDay({ date, activities } = {}) {
   const setAside = [];
   const groups = new Map();
+  let callSeq = 0;
   for (const raw of activities || []) {
     const repo = String(raw.repo || "").toLowerCase();
     const label = labelOf(raw);
@@ -41,9 +43,10 @@ export function draftDay({ date, activities } = {}) {
       });
       continue;
     }
-    const evidence = Array.isArray(raw.evidence) ? raw.evidence.length : Number(raw.evidence_count ?? 0);
-    const blankRepo = !raw.repo_url || !String(raw.repo_url).trim();
-    const flag = raw.kind === "IT" || raw.flag === "N" ? "N" : "Y";
+    const evidence = Array.isArray(raw.evidence) ? raw.evidence.length : Number(raw.evidence_count ?? 1);
+    const blankRepo = raw.repo_url != null && !String(raw.repo_url).trim();
+    const kind = raw.kind || "";
+    const flag = kind === "IT" || kind === "internal" || raw.flag === "N" ? "N" : "Y";
     let hours = (Number(raw.minutes) || 0) / 60;
     if (raw.call) hours = Math.max(hours, 0.25);
     hours = quarterUp(hours);
@@ -52,7 +55,9 @@ export function draftDay({ date, activities } = {}) {
       continue;
     }
     const description = clip(raw.description || label);
-    const key = [raw.customer || "", raw.project || "", description].join("|");
+    const key = raw.call
+      ? `call:${raw.call_id || ++callSeq}`
+      : [raw.customer || "", raw.project || "", description].join("|");
     const blockedReasons = [];
     if (flag === "Y" && evidence === 0) blockedReasons.push("empty_evidence");
     if (flag === "Y" && blankRepo) blockedReasons.push("blank_repo");
@@ -66,7 +71,7 @@ export function draftDay({ date, activities } = {}) {
         wbs: raw.wbs == null ? "" : String(raw.wbs).trim(),
         flag,
         description,
-        kind: raw.kind || "",
+        kind,
         blockedReasons,
       });
     } else {
@@ -90,18 +95,22 @@ export function draftDay({ date, activities } = {}) {
   for (const group of groups.values()) {
     let project = group.project;
     let wbs = group.wbs;
+    let flag = group.flag;
     const reasons = [...group.blockedReasons];
     if (group.kind === "IT") {
       project = INTERNAL_IT_PROJECT;
       wbs = "1";
+      flag = "N";
+    } else if (group.kind === "internal") {
+      project = INTERNAL_CALLS_PROJECT;
+      wbs = "1";
+      flag = "N";
     } else if (group.kind === "SC" && !wbs) {
       wbs = "1";
-    } else if ((group.kind === "SO" || group.flag === "Y") && !wbs) {
-      reasons.push("wbs_blank");
     }
     lines.push({
       hours: group.hours,
-      flag: group.kind === "IT" ? "N" : group.flag,
+      flag,
       project,
       wbs,
       description: group.description,
