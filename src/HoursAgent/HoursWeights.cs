@@ -43,6 +43,7 @@ public sealed class HoursWeights
         if (root.Length == 0)
             return;
         start.Environment["DOTNET_ROOT"] = root;
+        start.Environment["DOTNET_ROOT(x64)"] = root;
         string path = Environment.GetEnvironmentVariable("PATH") ?? "";
         start.Environment["PATH"] = root + Path.PathSeparator + path;
     }
@@ -51,6 +52,7 @@ public sealed class HoursWeights
     {
         string[] candidates =
         {
+            Path.Combine(AppContext.BaseDirectory, "dotnet"),
             Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? "",
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "dotnet"),
