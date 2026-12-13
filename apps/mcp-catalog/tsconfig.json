@@ -15,6 +15,6 @@
     "incremental": true,
     "plugins": [{ "name": "next" }]
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "lib/unreported.mjs"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "lib/unreported.mjs", "lib/draft.mjs"],
   "exclude": ["node_modules", "**/*.test.mjs"]
 }
