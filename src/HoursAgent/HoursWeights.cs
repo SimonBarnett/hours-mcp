@@ -234,7 +234,7 @@ public sealed class HoursWeights
         start.Environment["GROK_AGENT_HOST_RUNTIME_DIR"] = runtime;
     }
 
-    public ProcessStartInfo GrokStart(string user, string hoursUrl, string hoursPath, string credFile, bool hoursLoaded = true)
+    public ProcessStartInfo GrokStart(string user, string hoursUrl, bool hoursLoaded = true)
     {
         var args = new List<string>();
         if (Model.Length > 0)
@@ -248,13 +248,12 @@ public sealed class HoursWeights
             args.Add(Effort);
         }
         string hoursLine = hoursLoaded
-            ? "A copy of the webhook body is in " + hoursPath + ". Read that file when you need it. Do not print the file contents unless asked. "
-            : "The hours webhook did not answer, so there is no local hours file. Use the webhook URL. ";
+            ? "Read hours only from that webhook. Do not write a JSON copy. Do not print the body unless asked. "
+            : "The hours webhook did not answer. Keep using that URL. Do not write a JSON copy. ";
         args.Add("Medatech user " + user + ". "
-            + "The username and password from this login are in Windows Credential Manager target "
+            + "Read the username and password from Windows Credential Manager target "
             + PriorityAgentCredMan.DefaultTarget
-            + " and in " + credFile
-            + ". Read that file when you need them. Do not print the password. "
+            + ". Do not print the password. Do not write a credentials file. "
             + "Hours webhook URL " + hoursUrl + ". "
             + "You are logged into Priority OData company " + ODataLogin.Company
             + " at " + ODataLogin.WebUrl + ". "
@@ -276,10 +275,8 @@ public sealed class HoursWeights
         foreach (string arg in args)
             start.ArgumentList.Add(arg);
         start.Environment["HOURS_AGENT_USER"] = user;
-        start.Environment["HOURS_AGENT_CREDMAN_FILE"] = credFile;
         start.Environment["PRIORITY_AGENT_MEDATECH_CREDMAN_TARGET"] = PriorityAgentCredMan.ResolveTarget();
         start.Environment["HOURS_AGENT_HOURS_URL"] = hoursUrl;
-        start.Environment["HOURS_AGENT_HOURS_JSON"] = hoursPath;
         start.Environment["GROK_CONFIG"] = GrokConfigJson();
         UseGrokHome(start);
         return start;

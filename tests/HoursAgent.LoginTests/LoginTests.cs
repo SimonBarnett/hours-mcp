@@ -31,11 +31,12 @@ public class LoginTests
             ["workiq"] = "https://workiq.svc.cloud.microsoft/mcp",
         });
         string url = HoursListClient.BuildListUrl("SimonB");
-        var start = weights.GrokStart("SimonB", url, "C:\\hours.json", "C:\\hours-agent\\medatech-login.json", true);
+        var start = weights.GrokStart("SimonB", url, true);
         string prompt = start.ArgumentList[start.ArgumentList.Count - 1];
         Assert.Contains("Medatech user SimonB", prompt);
         Assert.Contains(PriorityAgentCredMan.DefaultTarget, prompt);
-        Assert.Contains("medatech-login.json", prompt);
+        Assert.Contains("Read hours only from that webhook", prompt);
+        Assert.DoesNotContain(".json", prompt);
         Assert.Equal(PriorityAgentCredMan.DefaultTarget, start.Environment["PRIORITY_AGENT_MEDATECH_CREDMAN_TARGET"]);
         Assert.Contains(url, prompt);
         Assert.Contains("company " + ODataLogin.Company, prompt);

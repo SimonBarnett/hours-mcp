@@ -84,36 +84,26 @@ public static class Program
 
         var fetch = ConsoleWait.WithWait("hours " + HoursListClient.HoursBaseUrl, () => HoursListClient.Fetch(user));
         if (!fetch.Ok)
-            Console.Error.WriteLine(fetch.Detail + " Starting the agent without a hours file.");
+            Console.Error.WriteLine(fetch.Detail + " Starting the agent with the hours webhook URL.");
 
         if (!ShouldStayOpen())
             return fetch.Ok ? 0 : 2;
 
-        string hoursPath = Path.Combine(Path.GetTempPath(), "hours-agent-" + Guid.NewGuid().ToString("N") + ".json");
-        File.WriteAllText(hoursPath, fetch.Ok ? fetch.Body : "[]");
+        HoursWeights weights;
         try
         {
-            HoursWeights weights;
-            try
-            {
-                weights = ConsoleWait.WithWait("models", HoursWeights.Load);
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine("agentBase: " + ex.Message);
-                return 3;
-            }
-            HoursWeights.RegisterMcps(weights.McpUrls);
-            string hoursUrl = HoursListClient.BuildListUrl(user);
-            string credFile = MedatechCredFile.Write(user);
-            using var grok = Process.Start(weights.GrokStart(user, hoursUrl, hoursPath, credFile, fetch.Ok));
-            grok?.WaitForExit();
-            return grok?.ExitCode ?? 4;
+            weights = ConsoleWait.WithWait("models", HoursWeights.Load);
         }
-        finally
+        catch (Exception ex)
         {
-            try { File.Delete(hoursPath); } catch { /* best effort */ }
+            Console.Error.WriteLine("agentBase: " + ex.Message);
+            return 3;
         }
+        HoursWeights.RegisterMcps(weights.McpUrls);
+        string hoursUrl = HoursListClient.BuildListUrl(user);
+        using var grok = Process.Start(weights.GrokStart(user, hoursUrl, fetch.Ok));
+        grok?.WaitForExit();
+        return grok?.ExitCode ?? 4;
     }
 
     /// <summary>
