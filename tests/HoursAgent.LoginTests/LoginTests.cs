@@ -44,7 +44,8 @@ public class LoginTests
     {
         const string secret = "fixture-test-password-do-not-print";
         string fixturePath = Path.Combine(Path.GetTempPath(), "hours-agent-login-test-" + Guid.NewGuid().ToString("N") + ".json");
-        File.WriteAllText(fixturePath, "[]");
+        const string hoursBody = "HOURS-BODY-NOT-FOR-STDOUT";
+        File.WriteAllText(fixturePath, hoursBody);
         string? prevUser = Environment.GetEnvironmentVariable(PriorityAgentCredMan.TestUsernameEnv);
         string? prevPass = Environment.GetEnvironmentVariable(PriorityAgentCredMan.TestPasswordEnv);
         string? prevFixture = Environment.GetEnvironmentVariable("HOURS_AGENT_HOURS_JSON");
@@ -56,6 +57,7 @@ public class LoginTests
 
             string stdout = RunHoursAgentCaptureStdout();
             Assert.DoesNotContain(secret, stdout, StringComparison.Ordinal);
+            Assert.DoesNotContain(hoursBody, stdout, StringComparison.Ordinal);
             Assert.Contains("user=" + FixtureUsername, stdout, StringComparison.Ordinal);
         }
         finally
@@ -65,6 +67,24 @@ public class LoginTests
             Environment.SetEnvironmentVariable("HOURS_AGENT_HOURS_JSON", prevFixture);
             try { File.Delete(fixturePath); } catch { /* ignore */ }
         }
+    }
+
+    [Fact]
+    public void Enter_keeps_saved_username_without_a_password()
+    {
+        var decision = HoursLogin.Resolve("SimonB", "", enteredEmpty: true, hasStoredPassword: true);
+        Assert.True(decision.Ok);
+        Assert.Equal("SimonB", decision.Username);
+        Assert.False(decision.ShouldPromptPassword);
+    }
+
+    [Fact]
+    public void Changing_the_username_requires_a_password()
+    {
+        var decision = HoursLogin.Resolve("SimonB", "Other", enteredEmpty: false, hasStoredPassword: true);
+        Assert.True(decision.Ok);
+        Assert.Equal("Other", decision.Username);
+        Assert.True(decision.ShouldPromptPassword);
     }
 
     [Fact]

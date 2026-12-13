@@ -1,7 +1,9 @@
 """Issue #582: HoursAgent must keep a console open after printing the list."""
 from pathlib import Path
 
-PROGRAM = Path(__file__).resolve().parents[1] / "src" / "HoursAgent" / "Program.cs"
+ROOT = Path(__file__).resolve().parents[1] / "src" / "HoursAgent"
+PROGRAM = ROOT / "Program.cs"
+WEIGHTS = ROOT / "HoursWeights.cs"
 
 
 def test_program_allocates_a_console_and_waits():
@@ -10,3 +12,9 @@ def test_program_allocates_a_console_and_waits():
     assert "HoursAgent is staying open. Press Enter to exit." in text
     assert "HOURS_AGENT_EXIT" in text
     assert "IsOutputRedirected" in text
+    assert "WriteLine(fetch.Body)" not in text
+    weights = WEIGHTS.read_text(encoding="utf-8")
+    assert "agentbase-cli" in weights
+    assert 'cli, "Hours"' in weights
+    assert "--reasoning-effort" in weights
+    assert "mcp add --transport http" in weights

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace HoursAgent;
@@ -64,7 +65,7 @@ public static class Program
 
     static int RunSession()
     {
-        var signIn = MedatechSignIn.Resolve();
+        var signIn = ShouldStayOpen() ? PromptSignIn() : MedatechSignIn.Resolve();
         if (!signIn.Ok || string.IsNullOrEmpty(signIn.Username))
         {
             Console.Error.WriteLine(signIn.Detail);
@@ -81,8 +82,79 @@ public static class Program
             return 2;
         }
 
-        if (fetch.Body.Length > 0)
-            Console.WriteLine(fetch.Body);
-        return 0;
+        if (!ShouldStayOpen())
+            return 0;
+
+        string hoursPath = Path.Combine(Path.GetTempPath(), "hours-agent-" + Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(hoursPath, fetch.Body);
+        try
+        {
+            HoursWeights weights;
+            try
+            {
+                weights = HoursWeights.Load();
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("agentBase: " + ex.Message);
+                return 3;
+            }
+            HoursWeights.RegisterMcps(weights.McpUrls);
+            using var grok = Process.Start(weights.GrokStart(hoursPath));
+            grok?.WaitForExit();
+            return grok?.ExitCode ?? 4;
+        }
+        finally
+        {
+            try { File.Delete(hoursPath); } catch { /* best effort */ }
+        }
+    }
+
+    static MedatechSignIn.Result PromptSignIn()
+    {
+        string? saved = PriorityAgentCredMan.ReadUsername();
+        bool hasPassword = PriorityAgentCredMan.HasPassword();
+        Console.Write(HoursLogin.FormatUsernamePrompt(saved));
+        string? typed = Console.ReadLine()?.Trim();
+        bool empty = string.IsNullOrEmpty(typed);
+        var decision = HoursLogin.Resolve(saved, typed, empty, hasPassword);
+        if (!decision.Ok || string.IsNullOrEmpty(decision.Username))
+            return new MedatechSignIn.Result(false, null, decision.Detail ?? "Medatech username required.");
+        if (decision.ShouldPromptPassword)
+        {
+            Console.Write(HoursLogin.PasswordPrompt);
+            string secret = ReadMasked();
+            if (!PriorityAgentCredMan.Write(decision.Username, secret))
+                return new MedatechSignIn.Result(false, null, "Medatech credentials were not saved.");
+        }
+        return new MedatechSignIn.Result(true, decision.Username, "signed in");
+    }
+
+    static string ReadMasked()
+    {
+        var chars = new System.Text.StringBuilder();
+        while (true)
+        {
+            var key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                return chars.ToString();
+            }
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (chars.Length > 0)
+                {
+                    chars.Length--;
+                    Console.Write("\b \b");
+                }
+                continue;
+            }
+            if (!char.IsControl(key.KeyChar))
+            {
+                chars.Append(key.KeyChar);
+                Console.Write('*');
+            }
+        }
     }
 }
