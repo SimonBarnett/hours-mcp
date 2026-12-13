@@ -36,4 +36,6 @@ duplicate them here beyond this home pointer.
 - Hours-agent harvest home is SimonBarnett/hours-mcp. Always pass -Repo SimonBarnett/hours-mcp to Invoke-BobiverseHarvest.ps1 and Report-BobiverseIntakeIssue.ps1. Do not file Hours lessons on bobiverse or on the customer repo_url stored on an hour row.
 <!-- harvest-tip:intake-in_1a13fc3cd2e9456b -->
 - CAST IRON hours query uses CredMan generic target CE/Priority/Medatech (login user) and GET TRANSORDER_q on https://priority.medatecherp.co.uk company live. Sum TQUANT by CURDATE. A weekday under 8.0 hours is unreported.
+<!-- harvest-tip:intake-in_91ea34b40bec494f -->
+- Medatech live TRANSORDER_q for SimonB from 2026-11-30 through 2026-12-13: weekdays are 8.00 except Friday 2026-12-11 at 0.00. Sunday 2026-12-06 at 1.50 is not an unreported weekday.
 <!-- harvest-lessons-eof -->
