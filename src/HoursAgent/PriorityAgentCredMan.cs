@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace HoursAgent;
 
@@ -18,6 +19,55 @@ public static class PriorityAgentCredMan
         if (!string.IsNullOrWhiteSpace(raw))
             return raw.Trim();
         return DefaultTarget;
+    }
+
+    public const string TestSinkEnv = "PRIORITY_AGENT_TEST_CREDMAN_SINK";
+
+    public static bool HasPassword(string? target = null)
+    {
+        return TryReadPasswordBlob(target, out string? password) && !string.IsNullOrEmpty(password);
+    }
+
+    public static bool Write(string username, string password, string? target = null)
+    {
+        username = (username ?? "").Trim();
+        if (username.Length == 0 || string.IsNullOrEmpty(password))
+            return false;
+        target ??= ResolveTarget();
+        string? sink = Environment.GetEnvironmentVariable(TestSinkEnv);
+        if (!string.IsNullOrWhiteSpace(sink))
+        {
+            string? dir = Path.GetDirectoryName(sink);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+            File.WriteAllText(sink, username);
+            return true;
+        }
+        if (!OperatingSystem.IsWindows())
+            return false;
+        byte[] blob = Encoding.Unicode.GetBytes(password);
+        var pinned = GCHandle.Alloc(blob, GCHandleType.Pinned);
+        try
+        {
+            var cred = new NativeCredential
+            {
+                Type = CRED_TYPE_GENERIC,
+                TargetName = target,
+                UserName = username,
+                CredentialBlobSize = (uint)blob.Length,
+                CredentialBlob = pinned.AddrOfPinnedObject(),
+                Persist = 2,
+            };
+            return CredWrite(ref cred, 0);
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            pinned.Free();
+        }
     }
 
     public static string? ReadUsername(string? target = null)
@@ -82,6 +132,9 @@ public static class PriorityAgentCredMan
 
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern bool CredRead(string target, uint type, uint flags, out IntPtr credential);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CredWrite(ref NativeCredential credential, uint flags);
 
     [DllImport("advapi32.dll")]
     static extern void CredFree(IntPtr cred);
