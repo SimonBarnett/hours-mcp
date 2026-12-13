@@ -36,4 +36,6 @@ duplicate them here beyond this home pointer.
 - Hours-agent harvest home is SimonBarnett/hours-mcp. Always pass -Repo SimonBarnett/hours-mcp to Invoke-BobiverseHarvest.ps1 and Report-BobiverseIntakeIssue.ps1. Do not file Hours lessons on bobiverse or on the customer repo_url stored on an hour row.
 <!-- harvest-tip:intake-in_1a13fc3cd2e9456b -->
 - CAST IRON hours query uses CredMan generic target CE/Priority/Medatech (login user) and GET TRANSORDER_q on https://priority.medatecherp.co.uk company live. Sum TQUANT by CURDATE. A weekday under 8.0 hours is unreported.
+<!-- harvest-tip:intake-in_91ea34b40bec494f_s2 -->
+- The hours feed still has closed billable rows with empty evidence and blank repo_url (medatech SO260386 on 2026-12-11) and an empty withdrawn probe h_16f831b514e14777 (probe-13, no customer, project, or description). Do not close those billable rows and do not keep the empty withdrawn probe.
 <!-- harvest-lessons-eof -->
