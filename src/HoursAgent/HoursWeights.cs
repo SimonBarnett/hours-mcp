@@ -27,6 +27,7 @@ public sealed class HoursWeights
             RedirectStandardError = true,
             UseShellExecute = false,
         };
+        UseDotNet8(start);
         using var proc = Process.Start(start) ?? throw new InvalidOperationException("agentbase-cli did not start");
         string json = proc.StandardOutput.ReadToEnd();
         string err = proc.StandardError.ReadToEnd();
@@ -34,6 +35,37 @@ public sealed class HoursWeights
         if (proc.ExitCode != 0)
             throw new InvalidOperationException(ExplainFailure(proc.ExitCode, err));
         return Parse(json);
+    }
+
+    public static void UseDotNet8(ProcessStartInfo start)
+    {
+        string root = FindDotNet8Root();
+        if (root.Length == 0)
+            return;
+        start.Environment["DOTNET_ROOT"] = root;
+        string path = Environment.GetEnvironmentVariable("PATH") ?? "";
+        start.Environment["PATH"] = root + Path.PathSeparator + path;
+    }
+
+    public static string FindDotNet8Root()
+    {
+        string[] candidates =
+        {
+            Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? "",
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "dotnet"),
+        };
+        foreach (string candidate in candidates)
+        {
+            if (candidate.Length == 0)
+                continue;
+            string shared = Path.Combine(candidate, "shared", "Microsoft.NETCore.App");
+            if (!Directory.Exists(shared))
+                continue;
+            if (Directory.GetDirectories(shared).Any(dir => Path.GetFileName(dir).StartsWith("8.", StringComparison.Ordinal)))
+                return candidate;
+        }
+        return "";
     }
 
     public static string ExplainFailure(int exitCode, string stderr)
