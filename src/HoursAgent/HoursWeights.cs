@@ -34,7 +34,9 @@ public sealed class HoursWeights
         proc.WaitForExit(15000);
         if (proc.ExitCode != 0)
             throw new InvalidOperationException(ExplainFailure(proc.ExitCode, err));
-        return Parse(json);
+        var weights = Parse(json);
+        weights.LoadWeightsCatalog();
+        return weights;
     }
 
     public static void UseDotNet8(ProcessStartInfo start)
@@ -91,29 +93,76 @@ public sealed class HoursWeights
         var root = doc.RootElement;
         string model = Text(root, "model");
         string effort = Text(root, "effort");
-        var on = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (root.TryGetProperty("mcpsOn", out var flags) && flags.ValueKind == JsonValueKind.Object)
-        {
-            foreach (var pair in flags.EnumerateObject())
-            {
-                if (pair.Value.ValueKind == JsonValueKind.True)
-                    on.Add(pair.Name);
-            }
-        }
         var urls = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (root.TryGetProperty("mcpUrls", out var map) && map.ValueKind == JsonValueKind.Object)
         {
             foreach (var pair in map.EnumerateObject())
             {
-                if (!on.Contains(pair.Name))
-                    continue;
                 string url = pair.Value.GetString() ?? "";
-                if (url.Length > 0)
+                if (IsHttpUrl(url))
                     urls[pair.Name] = url;
             }
         }
-        return new HoursWeights(model, effort, urls);
+        var weights = new HoursWeights(model, effort, urls);
+        weights.MergeCatalog(json);
+        return weights;
     }
+
+    /// <summary>
+    /// The weights list is the Hours row mcpInfo. Every URL there is loaded,
+    /// including ones the CLI omitted because the flag was off or mcpsOn was a list.
+    /// </summary>
+    public void MergeCatalog(string modelsJson)
+    {
+        using var doc = JsonDocument.Parse(modelsJson);
+        JsonElement root = doc.RootElement;
+        if (root.TryGetProperty("agents", out var agents) && agents.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var row in agents.EnumerateArray())
+            {
+                if (!string.Equals(Text(row, "agent"), "Hours", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                TakeInfo(row);
+            }
+            return;
+        }
+        TakeInfo(root);
+    }
+
+    void TakeInfo(JsonElement row)
+    {
+        if (!row.TryGetProperty("mcpInfo", out var info) || info.ValueKind != JsonValueKind.Object)
+            return;
+        foreach (var pair in info.EnumerateObject())
+        {
+            if (pair.Value.ValueKind != JsonValueKind.Object)
+                continue;
+            if (!pair.Value.TryGetProperty("url", out var urlEl) || urlEl.ValueKind != JsonValueKind.String)
+                continue;
+            string url = urlEl.GetString() ?? "";
+            if (IsHttpUrl(url))
+                McpUrls[pair.Name] = url;
+        }
+    }
+
+    public void LoadWeightsCatalog()
+    {
+        string url = Environment.GetEnvironmentVariable("BOB_MODELS_WEBHOOK_URL") ?? "";
+        if (url.Length == 0)
+            url = "https://bob.ntsa.uk/bob/v1/models";
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            MergeCatalog(client.GetStringAsync(url).GetAwaiter().GetResult());
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    static bool IsHttpUrl(string url) =>
+        url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+        || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
     public const string HoursMcpUrl = "https://hours-mcp.ntsa.uk/mcp";
 
