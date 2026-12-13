@@ -6,7 +6,8 @@
     "sync-skills": "node scripts/sync-skills.cjs",
     "dev": "npm run sync-skills && next dev",
     "build": "npm run sync-skills && next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test lib/unreported.test.mjs"
   },
   "engines": {
     "node": ">=20"
