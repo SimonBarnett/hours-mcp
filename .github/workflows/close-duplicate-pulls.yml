@@ -1,0 +1,60 @@
+name: close duplicate pulls
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const current = context.payload.pull_request;
+            const title = current.title || "";
+            const low = title.toLowerCase();
+            const keepers = { 2: "human-equivalent effort", 3: "weekdays 8.0h", 6: "description content", 70: "Phase 0 hours-mcp list" };
+            let keep = null;
+            if (current.number === 2 || current.number === 3 || current.number === 6 || current.number === 70) {
+              return;
+            }
+            if (low.includes("human-equivalent")) {
+              keep = 2;
+            } else if (title.startsWith("Phase 0") || title.startsWith("MRB #") || low.includes("corroborate")) {
+              keep = 70;
+            } else {
+              const pulls = await github.paginate(github.rest.pulls.list, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: "open",
+                per_page: 100,
+              });
+              const older = pulls
+                .filter((pull) => pull.number < current.number && pull.title === title)
+                .sort((a, b) => a.number - b.number);
+              if (older.length) {
+                keep = older[0].number;
+              }
+            }
+            if (!keep || keep === current.number) {
+              return;
+            }
+            const why = keepers[keep] || ("#" + keep);
+            const body = "Closed as a duplicate of #" + keep + " (" + why + "). One open pull request is enough for this change.";
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: current.number,
+              body,
+            });
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: current.number,
+              state: "closed",
+            });
