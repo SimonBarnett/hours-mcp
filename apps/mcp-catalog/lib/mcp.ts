@@ -1,5 +1,6 @@
 import { listSkills, requiredSkillIds, type SkillRecord } from "./catalog";
 import { catalogPublicOrigin } from "./public-origin";
+import { draftDay } from "./draft.mjs";
 import {
   CREDMAN_TARGET,
   HOURS_WEBHOOK,
@@ -13,15 +14,40 @@ const SERVER = { name: "Hours", version: "0.1.0" };
 
 /** Shown on initialize. Clients should follow this instead of reading the webhook body. */
 export const SERVER_INSTRUCTIONS = [
-  "Hours MCP tools: list_catalog, get_skill, unreported_hours.",
+  "Hours MCP tools: list_catalog, get_skill, unreported_hours, draft_hours.",
   "unreported_hours is two calls. First: user only. Response has hours_by_day counts and odata.url. short is null.",
   "Read CredMan target " + CREDMAN_TARGET + ", GET odata.url, sum TQUANT by CURDATE.",
   "Second call: same user plus booked [{date,hours}]. short lists weekdays under 8.0. A missing weekday is 0. odata is null.",
   "Do not print the password, do not write a credentials file, and do not print the webhook body.",
   "hours_by_day fields: date, rows, minutes, blank_repo, empty_evidence, close_blocked, customers.",
-  "Do not close a billable row when close_blocked is set (empty evidence or blank repo_url).",
-  "Do not keep an empty withdrawn probe. Calendar, mail, and Teams: subjects only, and only for dates in short.",
+  "draft_hours takes date and activities. It adds Recording Hours 0.25 on PR17000010 WBS 1 FLAG N.",
+  "Webhook activities are set aside. Their minutes are not copied. Overlapping lines keep the greater hours. The total is not padded to 8.0.",
+  "A billable line is blocked when evidence_count is 0, repo_url is blank, or an SO WBS is blank. Internal tooling repos are not drafted. completed false is set aside.",
+  "Do not close a billable row when close_blocked or blocked is set. Do not keep an empty withdrawn probe.",
+  "Calendar, mail, and Teams: subjects only, and only for dates in short.",
 ].join(" ");
+
+const ACTIVITY = {
+  type: "object",
+  properties: {
+    source: { type: "string", enum: ["mail", "teams", "calendar", "webhook"], description: "Where the activity was seen. webhook minutes are never booked." },
+    kind: { type: "string", enum: ["SO", "SC", "IT"], description: "SO blocks when wbs is blank. SC defaults WBS 1. IT books PR600005 FLAG N." },
+    customer: { type: "string" },
+    project: { type: "string" },
+    wbs: { type: "string" },
+    description: { type: "string", description: "PDES, clipped to 60 characters." },
+    repo: { type: "string", description: "Repo name. a-search, bobiverse, priority-mcp, priority-branding, and hours-mcp are internal tooling." },
+    repo_url: { type: "string" },
+    minutes: { type: "number", description: "Human minutes. Calls are at least 15 minutes." },
+    evidence_count: { type: "number" },
+    call: { type: "boolean" },
+    overlap: { type: "boolean", description: "Same customer, project, and description keep the greater hours." },
+    completed: { type: "boolean" },
+    flag: { type: "string", enum: ["Y", "N"] },
+  },
+  required: ["source"],
+  additionalProperties: false,
+};
 
 const TOOLS = [
   {
@@ -71,6 +97,23 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "draft_hours",
+    description:
+      "Draft one weekday. Required: date (yyyy-mm-dd) and activities[]. Always adds 0.25h Recording Hours on PR17000010 WBS 1 FLAG N, inside the 8.0 cap. " +
+      "source webhook is set aside and its minutes are not booked. overlap on the same customer, project, and description keeps the greater hours. Calls are at least 0.25h. " +
+      "The total is not padded to 8.0. unreported is 8 minus the total. A billable line is blocked when evidence_count is 0, repo_url is blank, or an SO WBS is blank. " +
+      "Internal tooling repos and completed:false are set aside. Does not post to Priority.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        date: { type: "string", description: "London date yyyy-mm-dd" },
+        activities: { type: "array", items: ACTIVITY },
+      },
+      required: ["date", "activities"],
+      additionalProperties: false,
+    },
+  },
 ];
 
 export const corsHeaders = {
@@ -111,6 +154,13 @@ async function unreportedHours(args: Record<string, unknown> | undefined) {
   });
 }
 
+function draftHours(args: Record<string, unknown> | undefined) {
+  const date = typeof args?.date === "string" ? args.date.trim() : "";
+  if (!date) return { isError: true, ...textResult("date required") };
+  if (!Array.isArray(args?.activities)) return { isError: true, ...textResult("activities required") };
+  return jsonResult(draftDay({ date, activities: args.activities }));
+}
+
 async function callTool(name: string, args: Record<string, unknown> | undefined, origin: string) {
   const skillName = typeof args?.name === "string" ? args.name : undefined;
   if (name === "list_catalog") {
@@ -144,6 +194,7 @@ async function callTool(name: string, args: Record<string, unknown> | undefined,
     });
   }
   if (name === "unreported_hours") return unreportedHours(args);
+  if (name === "draft_hours") return draftHours(args);
   return { isError: true, ...textResult(`unknown tool '${name}'`) };
 }
 
