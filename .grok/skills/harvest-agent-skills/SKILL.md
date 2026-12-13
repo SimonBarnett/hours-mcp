@@ -36,4 +36,10 @@ duplicate them here beyond this home pointer.
 - Hours-agent harvest home is SimonBarnett/hours-mcp. Always pass -Repo SimonBarnett/hours-mcp to Invoke-BobiverseHarvest.ps1 and Report-BobiverseIntakeIssue.ps1. Do not file Hours lessons on bobiverse or on the customer repo_url stored on an hour row.
 <!-- harvest-tip:intake-in_1a13fc3cd2e9456b -->
 - CAST IRON hours query uses CredMan generic target CE/Priority/Medatech (login user) and GET TRANSORDER_q on https://priority.medatecherp.co.uk company live. Sum TQUANT by CURDATE. A weekday under 8.0 hours is unreported.
+<!-- harvest-tip:intake-in_91ea34b40bec494f_s2 -->
+- The hours feed still has closed billable rows with empty evidence and blank repo_url (medatech SO260386 on 2026-12-11) and an empty withdrawn probe h_16f831b514e14777 (probe-13, no customer, project, or description). Do not close those billable rows and do not keep the empty withdrawn probe.
+<!-- harvest-tip:intake-in_91ea34b40bec494f -->
+- Medatech live TRANSORDER_q for SimonB from 2026-11-30 through 2026-12-13: weekdays are 8.00 except Friday 2026-12-11 at 0.00. Sunday 2026-12-06 at 1.50 is not an unreported weekday.
+<!-- harvest-tip:intake-in_67ba21bfb4754a77 -->
+- Call hours-mcp draft_hours with date and activities. Webhook source is set aside. Overlap keeps the max. Recording Hours is 0.25 on PR17000010. Do not pad the day to 8.0.
 <!-- harvest-lessons-eof -->
