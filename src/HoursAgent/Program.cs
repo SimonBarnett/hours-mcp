@@ -103,7 +103,6 @@ public static class Program
                 Console.Error.WriteLine("agentBase: " + ex.Message);
                 return 3;
             }
-            weights.EnsureHoursCatalog();
             HoursWeights.RegisterMcps(weights.McpUrls);
             string hoursUrl = HoursListClient.BuildListUrl(user);
             using var grok = Process.Start(weights.GrokStart(user, hoursUrl, hoursPath, fetch.Ok));
