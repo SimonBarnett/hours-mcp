@@ -144,9 +144,7 @@ public sealed class HoursWeights
     /// </summary>
     public static void UseGrokHome(ProcessStartInfo start)
     {
-        string home = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "Bobiverse", "hours-agent");
+        string home = Path.Combine(Path.GetTempPath(), "hours-agent");
         Directory.CreateDirectory(home);
         string runtime = Path.Combine(home, "runtime");
         try
