@@ -6,6 +6,21 @@ namespace HoursAgent.LoginTests;
 
 public class LoginTests
 {
+    [Fact]
+    public void Every_weights_mcp_url_is_loaded()
+    {
+        const string models = """
+            {"agents":[{"agent":"Hours","mcps":{"hours-mcp":true,"ask-mcp":false},"mcpInfo":{"hours-mcp":{"url":"https://hours-mcp.ntsa.uk/mcp"},"ask-mcp":{"url":"https://ask-mcp.ntsa.uk/mcp"},"plan-mcp":{"url":"https://plan-mcp.ntsa.uk/mcp"}}}]}
+            """;
+        var weights = HoursWeights.Parse("""
+            {"model":"grok-4.7","effort":"low","mcpsOn":["hours-mcp"],"mcpUrls":{"hours-mcp":"https://hours-mcp.ntsa.uk/mcp"}}
+            """);
+        weights.MergeCatalog(models);
+        Assert.Equal("https://hours-mcp.ntsa.uk/mcp", weights.McpUrls["hours-mcp"]);
+        Assert.Equal("https://ask-mcp.ntsa.uk/mcp", weights.McpUrls["ask-mcp"]);
+        Assert.Equal("https://plan-mcp.ntsa.uk/mcp", weights.McpUrls["plan-mcp"]);
+    }
+
     const string FixtureUsername = "SimonB.fixture";
 
     [Fact]
