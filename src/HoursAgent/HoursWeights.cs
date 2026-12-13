@@ -183,7 +183,7 @@ public sealed class HoursWeights
                 UseShellExecute = false,
             };
             UseGrokHome(start);
-            Process.Start(start)?.WaitForExit(20000);
+            ConsoleWait.WithWait("mcp " + pair.Key, () => Process.Start(start)?.WaitForExit(20000));
         }
     }
 

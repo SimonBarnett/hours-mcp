@@ -77,17 +77,12 @@ public static class Program
 
         if (ShouldStayOpen())
         {
-            string? password = PriorityAgentCredMan.ReadPassword();
-            var odata = ODataLogin.Check(user, password ?? "");
-            if (!odata.Ok)
-            {
-                Console.Error.WriteLine(odata.Detail);
-                return 2;
-            }
-            Console.WriteLine(odata.Detail + " user=" + user);
+            int odataCode = RunODataLogin(user);
+            if (odataCode != 0)
+                return odataCode;
         }
 
-        var fetch = HoursListClient.Fetch(user);
+        var fetch = ConsoleWait.WithWait("hours " + HoursListClient.HoursBaseUrl, () => HoursListClient.Fetch(user));
         if (!fetch.Ok)
             Console.Error.WriteLine(fetch.Detail + " Starting the agent without a hours file.");
 
@@ -101,7 +96,7 @@ public static class Program
             HoursWeights weights;
             try
             {
-                weights = HoursWeights.Load();
+                weights = ConsoleWait.WithWait("models", HoursWeights.Load);
             }
             catch (Exception ex)
             {
@@ -118,6 +113,63 @@ public static class Program
         finally
         {
             try { File.Delete(hoursPath); } catch { /* best effort */ }
+        }
+    }
+
+    /// <summary>
+    /// Same OData login as Priority Agent: print each attempt and URL, spinner while it waits,
+    /// a 5-second try every time for one minute, then Retry / Cancel on the selector.
+    /// </summary>
+    static int RunODataLogin(string user)
+    {
+        string? password = PriorityAgentCredMan.ReadPassword();
+        string? odataBase = ODataLogin.ResolveBase();
+        if (odataBase is null)
+        {
+            Console.Error.WriteLine("OData base is missing or not allowlisted.");
+            return 2;
+        }
+        if (string.IsNullOrEmpty(password))
+        {
+            Console.Error.WriteLine("Medatech password is required for the OData check.");
+            return 2;
+        }
+        Console.WriteLine("OData " + ODataLogin.WebUrl);
+        Console.WriteLine("Priority company " + ODataLogin.Company);
+        string url = ODataLogin.CompanyServiceUrl(odataBase);
+        while (true)
+        {
+            var window = Stopwatch.StartNew();
+            int attempt = 0;
+            (bool Ok, bool TimedOut, string Detail) last = (false, true, "");
+            while (window.Elapsed < TimeSpan.FromSeconds(ODataLogin.WindowSeconds))
+            {
+                attempt++;
+                Console.WriteLine("OData check attempt " + attempt
+                    + " timeout_s " + ODataLogin.AttemptTimeoutSeconds
+                    + " user " + user
+                    + " url " + url);
+                var started = Stopwatch.StartNew();
+                last = ConsoleWait.WithWait(
+                    "odata " + ODataLogin.WebUrl + " " + ODataLogin.Company,
+                    () => ODataLogin.Check(user, password, ODataLogin.AttemptTimeoutSeconds));
+                started.Stop();
+                if (last.Ok)
+                {
+                    Console.WriteLine("OData check ok attempt " + attempt + " elapsed_ms " + started.ElapsedMilliseconds + " user=" + user);
+                    return 0;
+                }
+                Console.Error.WriteLine("OData connection failed: attempt " + attempt
+                    + " elapsed_ms " + started.ElapsedMilliseconds
+                    + " timeout_s " + ODataLogin.AttemptTimeoutSeconds
+                    + " url " + url
+                    + " " + last.Detail);
+                if (!last.TimedOut)
+                    return 2;
+            }
+            var retryPick = ConsolePick.PickListWithDismiss(new[] { "Retry", "Cancel" }, "OData timed out:");
+            if (retryPick.Dismiss == PickDismiss.Back || retryPick.Index is null or 1)
+                return 2;
         }
     }
 
