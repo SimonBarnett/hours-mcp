@@ -136,7 +136,7 @@ public sealed class HoursWeights
         }
     }
 
-    public ProcessStartInfo GrokStart(string hoursPath)
+    public ProcessStartInfo GrokStart(string hoursPath, bool hoursLoaded = true)
     {
         var args = new List<string>();
         if (Model.Length > 0)
@@ -149,8 +149,10 @@ public sealed class HoursWeights
             args.Add("--reasoning-effort");
             args.Add(Effort);
         }
-        args.Add("The hours for this session are in " + hoursPath
-            + ". Read that file when you need them. Do not print the file contents unless asked. "
+        string hoursLine = hoursLoaded
+            ? "The hours for this session are in " + hoursPath + ". Read that file when you need them. Do not print the file contents unless asked. "
+            : "The hours webhook did not answer, so there is no hours file for this session. Continue without it. ";
+        args.Add(hoursLine
             + "Harvest every lesson and gap to " + HarvestHome
             + " only. Use Invoke-BobiverseHarvest.ps1 -Repo " + HarvestHome
             + " and intake -Repo " + HarvestHome

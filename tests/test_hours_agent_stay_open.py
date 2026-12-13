@@ -23,4 +23,7 @@ def test_program_allocates_a_console_and_waits():
     assert "ExplainFailure" in weights
     assert "DOTNET_ROOT" in weights
     assert 'BaseDirectory, "dotnet"' in weights
+    client = (ROOT / "HoursListClient.cs").read_text(encoding="utf-8")
+    assert "did not answer in time" in client
+    assert "TaskCanceledException" in client
     assert "StandardError" in weights
