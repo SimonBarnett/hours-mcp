@@ -25,7 +25,11 @@ public class LoginTests
     [Fact]
     public void Prompt_passes_hours_url_user_and_odata_company()
     {
-        var weights = new HoursWeights("grok-4.7", "low", new Dictionary<string, string>());
+        var weights = new HoursWeights("grok-4.7", "low", new Dictionary<string, string>
+        {
+            ["hours-mcp"] = "https://hours-mcp.ntsa.uk/mcp",
+            ["workiq"] = "https://workiq.svc.cloud.microsoft/mcp",
+        });
         string url = HoursListClient.BuildListUrl("SimonB");
         var start = weights.GrokStart("SimonB", url, "C:\\hours.json", true);
         string prompt = start.ArgumentList[start.ArgumentList.Count - 1];
@@ -36,6 +40,10 @@ public class LoginTests
         Assert.Contains("calendar, Outlook, Teams", prompt);
         Assert.Equal("SimonB", start.Environment["HOURS_AGENT_USER"]);
         Assert.Equal(url, start.Environment["HOURS_AGENT_HOURS_URL"]);
+        string config = start.Environment["GROK_CONFIG"] ?? "";
+        Assert.Contains("https://hours-mcp.ntsa.uk/mcp", config);
+        Assert.Contains("https://workiq.svc.cloud.microsoft/mcp", config);
+        Assert.DoesNotContain("ask-mcp", config);
         Assert.DoesNotContain("password", prompt, StringComparison.OrdinalIgnoreCase);
     }
 
