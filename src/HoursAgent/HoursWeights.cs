@@ -248,21 +248,17 @@ public sealed class HoursWeights
             args.Add(Effort);
         }
         string hoursLine = hoursLoaded
-            ? "Read hours only from that webhook. Do not write a JSON copy. Do not print the body unless asked. "
-            : "The hours webhook did not answer. Keep using that URL. Do not write a JSON copy. ";
+            ? "Call the hours-mcp tool unreported_hours once with this user. "
+            : "The hours webhook did not answer. Call unreported_hours anyway. ";
         args.Add("Medatech user " + user + ". "
-            + "Read the username and password from Windows Credential Manager target "
-            + PriorityAgentCredMan.DefaultTarget
-            + ". Do not print the password. Do not write a credentials file. "
-            + "Hours webhook URL " + hoursUrl + ". "
-            + "You are logged into Priority OData company " + ODataLogin.Company
-            + " at " + ODataLogin.WebUrl + ". "
-            + "Find unreported hours for " + user + " in that Priority company. "
-            + "Sum TRANSORDER_q TQUANT by CURDATE. A weekday under 8.0 hours is unreported. "
-            + "Do not close a billable hours row when its evidence list is empty or repo_url is blank. "
-            + "Do not leave an empty withdrawn probe in the session file. "
-            + "Then look at calendar, Outlook, Teams, and the hours webhook for that user's activity. "
             + hoursLine
+            + "If short is null, read CredMan target " + PriorityAgentCredMan.DefaultTarget
+            + ", GET odata.url, sum TQUANT by CURDATE, and call unreported_hours again with booked [{date,hours}]. "
+            + "Do not print the password. Do not write a credentials file. Do not write a JSON copy. Do not print the webhook body. "
+            + "Look at calendar, Outlook, and Teams subjects only for dates in short. "
+            + "Do not close a billable row when evidence is empty or repo_url is blank. "
+            + "Do not keep an empty withdrawn probe. "
+            + "Hours webhook URL " + hoursUrl + ". "
             + "Harvest every lesson and gap to " + HarvestHome
             + " only. Use Invoke-BobiverseHarvest.ps1 -Repo " + HarvestHome
             + " and intake -Repo " + HarvestHome
