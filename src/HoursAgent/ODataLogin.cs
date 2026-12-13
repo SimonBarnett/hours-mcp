@@ -44,34 +44,42 @@ public static class ODataLogin
     public static string CompanyServiceUrl(string odataBase) =>
         odataBase.TrimEnd('/') + "/tabula.ini/" + Company + "/";
 
-    public static (bool Ok, string Detail) Check(string user, string password)
+    public const int AttemptTimeoutSeconds = 5;
+    public const int WindowSeconds = 60;
+
+    public static (bool Ok, bool TimedOut, string Detail) Check(string user, string password, int timeoutSeconds = AttemptTimeoutSeconds)
     {
         if (TestCheck is not null)
-            return TestCheck(user, password, ResolveBase() ?? "", Company);
+        {
+            var probed = TestCheck(user, password, ResolveBase() ?? "", Company);
+            bool timedOut = !probed.Ok && probed.Detail.Contains("did not answer", StringComparison.OrdinalIgnoreCase);
+            return (probed.Ok, timedOut, probed.Detail);
+        }
         string? odataBase = ResolveBase();
         if (odataBase is null)
-            return (false, "OData base is missing or not allowlisted.");
+            return (false, false, "OData base is missing or not allowlisted.");
         if (string.IsNullOrEmpty(password))
-            return (false, "Medatech password is required for the OData check.");
+            return (false, false, "Medatech password is required for the OData check.");
         string url = CompanyServiceUrl(odataBase);
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(Math.Max(1, timeoutSeconds)) };
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             string cred = Convert.ToBase64String(Encoding.UTF8.GetBytes(user + ":" + password));
             req.Headers.Authorization = new AuthenticationHeaderValue("Basic", cred);
             using var resp = http.Send(req);
             if (!resp.IsSuccessStatusCode)
-                return (false, "OData login failed HTTP " + (int)resp.StatusCode + " company " + Company + " url " + url);
-            return (true, "OData check ok company " + Company + " url " + url);
+                return (false, false, "OData login failed HTTP " + (int)resp.StatusCode + " company " + Company + " url " + url);
+            return (true, false, "OData check ok company " + Company + " url " + url);
         }
         catch (TaskCanceledException)
         {
-            return (false, "OData login did not answer in time (" + url + ").");
+            return (false, true, "OData login did not answer in time (" + url + ").");
         }
         catch (Exception ex)
         {
-            return (false, "OData login failed (" + ex.Message + ").");
+            bool timedOut = ex.Message.Contains("timed out", StringComparison.OrdinalIgnoreCase);
+            return (false, timedOut, "OData login failed (" + ex.Message + ").");
         }
     }
 }
