@@ -40,4 +40,6 @@ duplicate them here beyond this home pointer.
 - Call hours-mcp tool unreported_hours. The first call returns a compact webhook digest and one OData URL. The second call passes booked day totals and returns weekdays under 8.0. Do not read the webhook body. Open calendar, mail, and Teams only for dates in short, subjects and durations only.
 <!-- harvest-tip:post-hours-2026-12-13 -->
 - post_hours builds TRANSORDER_q bodies and never sends PARTNAME. existing_count must be 0. An SO needs no WBS. Each Teams call is its own line, minimum 15 minutes, then 15-minute steps. Arrival or Travel is set aside unless the operator travelled. Recording Hours stays 0.25 and is not padding. Read the day back and sum TQUANT.
+<!-- harvest-tip:weekend-sc-2026-12-13 -->
+- Weekend hours against a service call are a new CURDATE row, not extra hours on the weekday. Same DOCNO, WBS, FLAG, and PDES. Re-read that weekend first. Do not pad a Saturday or Sunday to 8.0.
 <!-- harvest-lessons-eof -->
