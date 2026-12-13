@@ -18,3 +18,5 @@ def test_program_allocates_a_console_and_waits():
     assert 'cli, "Hours"' in weights
     assert "--reasoning-effort" in weights
     assert "mcp add --transport http" in weights
+    assert "SimonBarnett/hours-mcp" in weights
+    assert "EnsureHoursCatalog" in weights
