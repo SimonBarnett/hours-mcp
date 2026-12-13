@@ -109,8 +109,8 @@ public sealed class HoursWeights
     }
 
     /// <summary>
-    /// The weights list is the Hours row mcpInfo. Every URL there is loaded,
-    /// including ones the CLI omitted because the flag was off or mcpsOn was a list.
+    /// Keep only Hours-row MCPs whose weights flag is on. The catalog lists every
+    /// server; unchecked ones are not registered.
     /// </summary>
     public void MergeCatalog(string modelsJson)
     {
@@ -131,18 +131,40 @@ public sealed class HoursWeights
 
     void TakeInfo(JsonElement row)
     {
+        if (!row.TryGetProperty("mcps", out var flags) || flags.ValueKind != JsonValueKind.Object)
+            return;
         if (!row.TryGetProperty("mcpInfo", out var info) || info.ValueKind != JsonValueKind.Object)
             return;
-        foreach (var pair in info.EnumerateObject())
+        var selected = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in flags.EnumerateObject())
         {
-            if (pair.Value.ValueKind != JsonValueKind.Object)
+            if (!IsOn(pair.Value))
                 continue;
-            if (!pair.Value.TryGetProperty("url", out var urlEl) || urlEl.ValueKind != JsonValueKind.String)
+            if (!info.TryGetProperty(pair.Name, out var meta) || meta.ValueKind != JsonValueKind.Object)
+                continue;
+            if (!meta.TryGetProperty("url", out var urlEl) || urlEl.ValueKind != JsonValueKind.String)
                 continue;
             string url = urlEl.GetString() ?? "";
             if (IsHttpUrl(url))
-                McpUrls[pair.Name] = url;
+                selected[pair.Name] = url;
         }
+        McpUrls.Clear();
+        foreach (var pair in selected)
+            McpUrls[pair.Key] = pair.Value;
+    }
+
+    static bool IsOn(JsonElement flag)
+    {
+        if (flag.ValueKind == JsonValueKind.True)
+            return true;
+        if (flag.ValueKind == JsonValueKind.String)
+        {
+            string text = flag.GetString() ?? "";
+            return text.Equals("on", StringComparison.OrdinalIgnoreCase)
+                || text.Equals("true", StringComparison.OrdinalIgnoreCase)
+                || text == "1";
+        }
+        return false;
     }
 
     public void LoadWeightsCatalog()

@@ -17,8 +17,9 @@ public class LoginTests
             """);
         weights.MergeCatalog(models);
         Assert.Equal("https://hours-mcp.ntsa.uk/mcp", weights.McpUrls["hours-mcp"]);
-        Assert.Equal("https://ask-mcp.ntsa.uk/mcp", weights.McpUrls["ask-mcp"]);
-        Assert.Equal("https://plan-mcp.ntsa.uk/mcp", weights.McpUrls["plan-mcp"]);
+        Assert.False(weights.McpUrls.ContainsKey("ask-mcp"));
+        Assert.False(weights.McpUrls.ContainsKey("plan-mcp"));
+        Assert.Single(weights.McpUrls);
     }
 
     [Fact]
