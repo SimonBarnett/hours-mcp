@@ -39,6 +39,16 @@ public class LoginTests
     }
 
     [Fact]
+    public void Attempt_line_keeps_the_timeout_and_raises_the_attempt()
+    {
+        string first = Program.AttemptLine(1, 5, "https://priority.medatecherp.co.uk/odata/Priority/tabula.ini/live/", '|');
+        string next = Program.AttemptLine(2, 4, "https://priority.medatecherp.co.uk/odata/Priority/tabula.ini/live/", '/');
+        Assert.StartsWith("OData check attempt 1 timeout_s 5", first);
+        Assert.StartsWith("OData check attempt 2 timeout_s 4", next);
+        Assert.DoesNotContain("\n", first);
+    }
+
+    [Fact]
     public void OData_check_rejects_a_base_that_is_not_allowlisted()
     {
         string? prev = Environment.GetEnvironmentVariable("PRIORITY_AGENT_ODATA_BASE");

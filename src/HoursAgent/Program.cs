@@ -145,32 +145,63 @@ public static class Program
             while (window.Elapsed < TimeSpan.FromSeconds(ODataLogin.WindowSeconds))
             {
                 attempt++;
-                Console.WriteLine("OData check attempt " + attempt
-                    + " timeout_s " + ODataLogin.AttemptTimeoutSeconds
-                    + " user " + user
-                    + " url " + url);
                 var started = Stopwatch.StartNew();
-                last = ConsoleWait.WithWait(
-                    "odata " + ODataLogin.WebUrl + " " + ODataLogin.Company,
-                    () => ODataLogin.Check(user, password, ODataLogin.AttemptTimeoutSeconds));
-                started.Stop();
+                var check = Task.Run(() => ODataLogin.Check(user, password, ODataLogin.AttemptTimeoutSeconds));
+                int glyph = 0;
+                while (!check.IsCompleted)
+                {
+                    int left = Math.Max(0, ODataLogin.AttemptTimeoutSeconds - (int)started.Elapsed.TotalSeconds);
+                    WriteAttemptLine(attempt, left, url, ConsoleWait.Glyphs[glyph % ConsoleWait.Glyphs.Length]);
+                    glyph++;
+                    if (!check.Wait(80))
+                        continue;
+                    break;
+                }
+                last = check.Result;
                 if (last.Ok)
                 {
-                    Console.WriteLine("OData check ok attempt " + attempt + " elapsed_ms " + started.ElapsedMilliseconds + " user=" + user);
+                    ClearAttemptLine();
+                    Console.WriteLine("OData check ok attempt " + attempt + " elapsed_ms " + (int)started.Elapsed.TotalMilliseconds + " user=" + user);
                     return 0;
                 }
-                Console.Error.WriteLine("OData connection failed: attempt " + attempt
-                    + " elapsed_ms " + started.ElapsedMilliseconds
-                    + " timeout_s " + ODataLogin.AttemptTimeoutSeconds
-                    + " url " + url
-                    + " " + last.Detail);
                 if (!last.TimedOut)
+                {
+                    ClearAttemptLine();
+                    Console.Error.WriteLine("OData connection failed: attempt " + attempt
+                        + " elapsed_ms " + (int)started.Elapsed.TotalMilliseconds
+                        + " timeout_s " + ODataLogin.AttemptTimeoutSeconds
+                        + " url " + url
+                        + " " + last.Detail);
                     return 2;
+                }
             }
+            ClearAttemptLine();
             var retryPick = ConsolePick.PickListWithDismiss(new[] { "Retry", "Cancel" }, "OData timed out:");
             if (retryPick.Dismiss == PickDismiss.Back || retryPick.Index is null or 1)
                 return 2;
         }
+    }
+
+    public static string AttemptLine(int attempt, int secondsLeft, string url, char glyph) =>
+        "OData check attempt " + attempt + " timeout_s " + secondsLeft + " " + glyph + " " + url;
+
+    static void WriteAttemptLine(int attempt, int secondsLeft, string url, char glyph)
+    {
+        string line = AttemptLine(attempt, secondsLeft, url, glyph);
+        int width = 120;
+        try { width = Math.Max(40, Console.WindowWidth - 1); }
+        catch (IOException) { }
+        if (line.Length > width)
+            line = line.Substring(0, width);
+        Console.Write("\r" + line.PadRight(width));
+    }
+
+    static void ClearAttemptLine()
+    {
+        int width = 120;
+        try { width = Math.Max(40, Console.WindowWidth - 1); }
+        catch (IOException) { }
+        Console.Write("\r" + new string(' ', width) + "\r");
     }
 
     static MedatechSignIn.Result PromptSignIn()
