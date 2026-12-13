@@ -38,4 +38,6 @@ duplicate them here beyond this home pointer.
 - CAST IRON hours query uses CredMan generic target CE/Priority/Medatech (login user) and GET TRANSORDER_q on https://priority.medatecherp.co.uk company live. Sum TQUANT by CURDATE. A weekday under 8.0 hours is unreported.
 <!-- harvest-tip:unreported-hours-tool -->
 - Call hours-mcp tool unreported_hours. The first call returns a compact webhook digest and one OData URL. The second call passes booked day totals and returns weekdays under 8.0. Do not read the webhook body. Open calendar, mail, and Teams only for dates in short, subjects and durations only.
+<!-- harvest-tip:post-hours-2026-12-13 -->
+- post_hours builds TRANSORDER_q bodies and never sends PARTNAME. existing_count must be 0. An SO needs no WBS. Each Teams call is its own line, minimum 15 minutes, then 15-minute steps. Arrival or Travel is set aside unless the operator travelled. Recording Hours stays 0.25 and is not padding. Read the day back and sum TQUANT.
 <!-- harvest-lessons-eof -->
