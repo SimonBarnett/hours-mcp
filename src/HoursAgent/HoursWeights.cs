@@ -259,6 +259,9 @@ public sealed class HoursWeights
             + "You are logged into Priority OData company " + ODataLogin.Company
             + " at " + ODataLogin.WebUrl + ". "
             + "Find unreported hours for " + user + " in that Priority company. "
+            + "Sum TRANSORDER_q TQUANT by CURDATE. A weekday under 8.0 hours is unreported. "
+            + "Do not close a billable hours row when its evidence list is empty or repo_url is blank. "
+            + "Do not leave an empty withdrawn probe in the session file. "
             + "Then look at calendar, Outlook, Teams, and the hours webhook for that user's activity. "
             + hoursLine
             + "Harvest every lesson and gap to " + HarvestHome

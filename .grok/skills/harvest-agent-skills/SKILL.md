@@ -34,4 +34,6 @@ duplicate them here beyond this home pointer.
 - customer_connection_setup must book PR600005 even when repo is internal tooling; test before PASS
 <!-- harvest-tip:intake-in_6d66b77baa4747e0 -->
 - Hours-agent harvest home is SimonBarnett/hours-mcp. Always pass -Repo SimonBarnett/hours-mcp to Invoke-BobiverseHarvest.ps1 and Report-BobiverseIntakeIssue.ps1. Do not file Hours lessons on bobiverse or on the customer repo_url stored on an hour row.
+<!-- harvest-tip:intake-in_1a13fc3cd2e9456b -->
+- CAST IRON hours query uses CredMan generic target CE/Priority/Medatech (login user) and GET TRANSORDER_q on https://priority.medatecherp.co.uk company live. Sum TQUANT by CURDATE. A weekday under 8.0 hours is unreported.
 <!-- harvest-lessons-eof -->
