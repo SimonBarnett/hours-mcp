@@ -40,4 +40,6 @@ duplicate them here beyond this home pointer.
 - The hours feed still has closed billable rows with empty evidence and blank repo_url (medatech SO260386 on 2026-12-11) and an empty withdrawn probe h_16f831b514e14777 (probe-13, no customer, project, or description). Do not close those billable rows and do not keep the empty withdrawn probe.
 <!-- harvest-tip:intake-in_50b2efcd41664b67 -->
 - hours-mcp phase-0 gap helpers: pin withdrawn/auto_closed skip and blank repo_url before PASS
+<!-- harvest-tip:intake-in_d3d8c3c78e4e4287 -->
+- hours-mcp FR #1372: when issue is closed and fr-1372 merged, verify closingIssuesReferences and pytest pins then DONE with existing PR URL; do not open a second implement PR
 <!-- harvest-lessons-eof -->
