@@ -42,4 +42,6 @@ duplicate them here beyond this home pointer.
 - hours-mcp phase-0 gap helpers: pin withdrawn/auto_closed skip and blank repo_url before PASS
 <!-- harvest-tip:intake-in_d3d8c3c78e4e4287 -->
 - hours-mcp FR #1372: when issue is closed and fr-1372 merged, verify closingIssuesReferences and pytest pins then DONE with existing PR URL; do not open a second implement PR
+<!-- harvest-tip:intake-in_4820b1bf9d584a65 -->
+- Re-read live TRANSORDER_q before treating a remembered short day as still open: SimonB 2026-12-11 was 0.00 and is now 8.00. On the morning of 2026-12-16 the weekday shorts from 1 Nov are 2026-11-18 at 5.50 and 2026-12-14, 2026-12-15, and 2026-12-16 at 0.00. Do not close webhook rows for those days: every evidence list is empty, and the 15 Dec row also has a blank repo_url.
 <!-- harvest-lessons-eof -->
